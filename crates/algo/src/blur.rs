@@ -11,7 +11,7 @@ use crate::{Ctx, FilterParams, RadialMethod, RadialQuality};
 use self::motion as motion_rows;
 
 pub(crate) mod motion_apply;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod motion_bench;
 mod motion_fft;
 #[cfg(test)]
@@ -452,12 +452,12 @@ fn average_samples(src: &Image, out: Rect, ctx: &Ctx, offsets: impl Fn(f32, f32,
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         res.par_chunks_mut(ow * n).enumerate().for_each(|(row, data)| process_row(out.y0 + row as i32, data));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         res.chunks_mut(ow * n).enumerate().for_each(|(row, data)| process_row(out.y0 + row as i32, data));
     }

@@ -14,7 +14,7 @@
 
 use std::path::{Path, PathBuf};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft::host::PickId;
 use craft::host::{PickKind, PickRequest, Picked};
 use photocraft_color::{ColorMode, SampleType};
@@ -29,7 +29,7 @@ use filters::{SaveCopyFormats, open_filters, save_request};
 
 /// What a file or folder dialog asks the user for, on the web build, which keeps its own dialog
 /// path until the framework's web `Files` replaces it (FW-264).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FileDialogRequest {
     /// Files to read: several for File › Open, one for a command that reads a file (Place,
@@ -42,7 +42,7 @@ pub enum FileDialogRequest {
 }
 
 /// The user's choice in a web dialog (a cancelled dialog answers `None`).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FileDialogAnswer {
     /// The chosen files on disk; the app reads them.
@@ -62,13 +62,13 @@ pub enum FileDialogAnswer {
 
 /// Hands a web dialog's answer to the app and wakes it, from any thread. Dropping it unanswered
 /// counts as Cancel.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub struct FileDialogReply {
     tx: std::sync::mpsc::Sender<Option<FileDialogAnswer>>,
     ctx: egui::Context,
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl FileDialogReply {
     /// Answers the dialog.
     pub fn send(self, answer: Option<FileDialogAnswer>) {
@@ -79,7 +79,7 @@ impl FileDialogReply {
 }
 
 /// Show a web file dialog and return at once, answering through the reply when the user is done.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub type FileDialogFn = Box<dyn FnMut(FileDialogRequest, Option<&eframe::Frame>, FileDialogReply)>;
 
 /// What to do with the answer. It runs with the user's files only: Cancel and an unavailable
@@ -89,10 +89,10 @@ type Then = Box<dyn FnOnce(&mut PhotocraftApp, Picked) -> Result<Value, String>>
 /// The file dialog in progress.
 pub(crate) struct Pending {
     /// The service's ticket for the pick.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     id: PickId,
     /// The web dialog's answer.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     answer: std::sync::mpsc::Receiver<Option<FileDialogAnswer>>,
     then: Then,
 }
@@ -160,7 +160,7 @@ impl PhotocraftApp {
     }
 
     /// Hands `request` to the host's file service.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start_pick(&mut self, request: PickRequest, then: Then) -> Result<Pending, String> {
         // PLAN: hub-w1's `Framework` has no accessor for the host's `Files`; `Framework::files(&self) -> &dyn Files` (the host's) is assumed.
         let id = self.framework.files().pick(request);
@@ -169,7 +169,7 @@ impl PhotocraftApp {
 
     /// Shows the web dialog of [`Services::file_dialog`](crate::Services::file_dialog) for
     /// `request`; the web has no host `Files` until FW-264.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn start_pick(&mut self, request: PickRequest, then: Then) -> Result<Pending, String> {
         let ctx = self.ctx().clone();
         let show = self.services.file_dialog.as_mut().ok_or(CANCELLED)?;
@@ -179,14 +179,14 @@ impl PhotocraftApp {
     }
 
     /// The answer of the pick in progress, once it has come.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn take_picked(&mut self) -> Option<Picked> {
         let id = self.file_dialog.as_ref()?.id;
         self.framework.files().take_answer(id)
     }
 
     /// The answer of the web dialog in progress, once it has come.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn take_picked(&mut self) -> Option<Picked> {
         use std::sync::mpsc::TryRecvError;
         match self.file_dialog.as_ref()?.answer.try_recv() {
@@ -241,7 +241,7 @@ impl PhotocraftApp {
         self.pick_save_in(suggested, true, None, then)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn pick_export_folder(&mut self, then: impl FnOnce(&mut Self, String) -> Result<Value, String> + 'static) -> Result<Value, String> {
         let doc = self.session.active();
         let document_dir = doc.and_then(|st| {
@@ -518,7 +518,7 @@ impl PhotocraftApp {
     /// input of its own to apply: the panels hold the only state. The Save extension policy comes
     /// from Preferences ▸ File Handling: lowercase an upper-case extension when that is on, and
     /// always add the suggested extension to a bare name (the format follows the extension).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn pump_files(&mut self, parent: &eframe::Frame) {
         let policy = craft::dialogs::service::ExtensionPolicy {
             lowercase: self.session.prefs().file_handling.lowercase_extension,
@@ -528,7 +528,14 @@ impl PhotocraftApp {
         // PLAN: `Services::file_panels: Option<craft::dialogs::FilePanels>` is dialogs-w59's field.
         let Some(panels) = self.services.file_panels.as_mut() else { return };
         panels.set_extension_policy(policy);
+        #[cfg(not(target_arch = "wasm32"))]
         panels.pump_with(&mut self.framework.dialogs, Some(parent));
+        // eframe's frame has a native window only from its winit runner: on BrowserOS the dialogs have no parent.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = parent;
+            panels.pump_with(&mut self.framework.dialogs, None::<&NoParentWindow>);
+        }
     }
 
     /// Called every frame: continues the action that asked once the file service has the answer.
@@ -554,7 +561,7 @@ impl PhotocraftApp {
 }
 
 /// The web dialog request for `request`.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn web_request(request: &PickRequest) -> FileDialogRequest {
     let initial_dir = request.directory.as_ref().map(|d| path_string(d));
     match request.kind {
@@ -576,7 +583,7 @@ fn web_request(request: &PickRequest) -> FileDialogRequest {
 }
 
 /// The answer of a web dialog as the host's [`Picked`].
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn web_picked(answer: Option<FileDialogAnswer>) -> Picked {
     match answer {
         None => Picked::Cancelled,
@@ -590,12 +597,12 @@ fn web_picked(answer: Option<FileDialogAnswer>) -> Picked {
 }
 
 /// Whether `dir` is a folder on disk. The web has no file system, so nothing is remembered there.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn folder_exists(dir: &Path) -> bool {
     dir.is_dir()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn folder_exists(_dir: &Path) -> bool {
     false
 }
@@ -672,3 +679,21 @@ mod open_as_single_file_tests;
 #[cfg(test)]
 #[path = "file_dialog/place_title_tests.rs"]
 mod place_title_tests;
+
+/// The parent window of the file dialogs on BrowserOS, which hosts the app without a native window.
+#[cfg(all(target_arch = "wasm32", not(target_os = "unknown")))]
+struct NoParentWindow;
+
+#[cfg(all(target_arch = "wasm32", not(target_os = "unknown")))]
+impl raw_window_handle::HasWindowHandle for NoParentWindow {
+    fn window_handle(&self) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
+        Err(raw_window_handle::HandleError::Unavailable)
+    }
+}
+
+#[cfg(all(target_arch = "wasm32", not(target_os = "unknown")))]
+impl raw_window_handle::HasDisplayHandle for NoParentWindow {
+    fn display_handle(&self) -> Result<raw_window_handle::DisplayHandle<'_>, raw_window_handle::HandleError> {
+        Err(raw_window_handle::HandleError::Unavailable)
+    }
+}

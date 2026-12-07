@@ -73,7 +73,7 @@ use setup::texture_buffer;
 pub use setup::{Refresh, device_descriptor, device_limits, display_texels, timing_features, use_adapter_limits, use_adapter_limits_with, wgpu_setup};
 #[cfg(test)]
 use shaders::{CANVAS_WGSL, ENCODE_WGSL, MIP_WGSL};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use texels::texel_to_f32;
 pub use texels::{LayerFit, premultiply_rgba8, premultiply_rgba16f};
 #[cfg(test)]
@@ -249,7 +249,7 @@ impl GpuCanvas {
 
     /// Start compositor compilation off the UI thread on native hardware.
     pub fn start_compositor(&self, ctx: &egui::Context) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if self.rs.adapter.get_info().device_type != wgpu::DeviceType::Cpu && std::env::var_os("PHOTOCRAFT_CPU_COMPOSE").is_none() {
             compositor_build::start(
                 &self.rs.device,
@@ -259,7 +259,7 @@ impl GpuCanvas {
                 &self.compositor_completion,
             );
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = ctx;
     }
 
@@ -871,7 +871,7 @@ impl GpuCanvas {
             d.regenerate_mips(device, queue, res, [region.x0 as u32, region.y0 as u32, region.x1 as u32, region.y1 as u32]);
             if std::env::var_os("PHOTOCRAFT_GPU_SYNC").is_some() {
                 // Benchmarking: wait for the GPU so callers can time the whole refresh.
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 self.health.wait(device, None);
             }
         } else if fresh {
@@ -1125,7 +1125,7 @@ impl GpuCanvas {
     /// Read back level 0 of document `key`'s canvas texture: its format, size and the stored
     /// (premultiplied) texels as `f32` RGBA, row-major. Waits for the GPU; for tests, benchmarks
     /// and debugging.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn read_texels(&self, key: u64) -> Option<(wgpu::TextureFormat, [u32; 2], Vec<[f32; 4]>)> {
         if !self.health.is_ok() {
             return None;

@@ -1,7 +1,7 @@
 //! A Photomerge result is named "Untitled_Panorama-N", N being the first number no open
 //! document uses, so "Untitled_Panorama-1" when no panorama is open (#14093).
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use super::*;
 

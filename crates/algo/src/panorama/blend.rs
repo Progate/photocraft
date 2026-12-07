@@ -333,12 +333,12 @@ fn par_zip_assign(a: &mut [f32], b: &[f32], f: impl Fn(f32, f32) -> f32 + Sync +
             *a = f(*a, b);
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         a.par_chunks_mut(CHUNK).zip(b.par_chunks(CHUNK)).for_each(|(a, b)| fill(a, b));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     a.chunks_mut(CHUNK).zip(b.chunks(CHUNK)).for_each(|(a, b)| fill(a, b));
 }
 
@@ -497,12 +497,12 @@ fn band_row(band: &PyramidBand, l: usize, ch: usize, py: usize) -> Option<(usize
 /// (#7758). Four 24 MP RGB sources (~1.2 GB each) fit in one batch: building bands side by side
 /// uses a many-core machine better than one band's row-parallel work, and one at a time made the
 /// usual 2–4 image Photomerge 12–36% slower on a 32-thread desktop.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const BAND_BUDGET: usize = 5 << 30;
 
 /// Without threads the bands of a batch are built one after another anyway, so each is added as
 /// soon as it is built (the browser's address space is 4 GB).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub const BAND_BUDGET: usize = 0;
 
 /// Multi-band blend of `imgs` into a `w × h` panorama (origin 0,0) with one weight map per image

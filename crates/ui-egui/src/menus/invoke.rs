@@ -432,14 +432,14 @@ fn invoke_file_commands(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, 
             Ok(Value::Null)
         }
         id if id.starts_with("file.openRecent.") => {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 match id.rsplit('.').next().and_then(|s| s.parse::<usize>().ok()).and_then(|i| app.ui.recent_files.get(i).cloned()) {
                     Some(p) => open_path(app, &p),
                     None => Err("no such recent file".to_string()),
                 }
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 let _ = app;
                 let message = "Open Recent is unavailable on the web";
@@ -709,11 +709,11 @@ fn invoke_export_command(app: &mut PhotocraftApp, id: &str, params: &Value) -> R
         "file.export.quickExportAsPng" => Some(crate::export_dialog::quick_export_png(app)),
         "file.export.shareJpg" => Some(crate::export_dialog::share(app)),
         "file.export.renderVideo" if params.get("dir").is_none() => {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 Some(Err("Render Video to a local directory is unavailable on the web".into()))
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 let document = app.session.active().ok_or("no document")?.doc.id;
                 let mut render_params = params.as_object().cloned().unwrap_or_default();

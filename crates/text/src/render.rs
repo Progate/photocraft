@@ -13,7 +13,7 @@ use crate::layout::{DecorationRect, GlyphOrient, PlacedGlyph, TextLayout};
 use crate::raster::{Bounds, Coverage, LineSink, Pen, Xform, rect_to};
 use crate::warp::{Placement, Warp};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use rayon::prelude::*;
 
 /// Faux-italic slant in degrees (Photoshop-like).
@@ -719,9 +719,9 @@ fn composite(acc: &mut [f32], width: usize, sub: Rect, cov: &[f32], stride: usiz
             px[n] = s + px[n] * keep;
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     acc.par_chunks_mut(width * stride).skip(y0).take(sh).zip(cov.par_chunks(sw)).for_each(|(a, c)| row(a, c));
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     acc.chunks_mut(width * stride).skip(y0).take(sh).zip(cov.chunks(sw)).for_each(|(a, c)| row(a, c));
 }
 
@@ -738,9 +738,9 @@ fn unpremultiply(acc: &mut [f32], width: usize, n: usize, stride: usize, sample:
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     acc.par_chunks_mut(width * stride).zip(dirty_rows.par_iter()).filter(|(_, dirty)| **dirty).for_each(|(row, _)| row.chunks_exact_mut(stride).for_each(one));
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     acc.chunks_mut(width * stride).zip(dirty_rows).filter(|(_, dirty)| **dirty).for_each(|(row, _)| row.chunks_exact_mut(stride).for_each(one));
 }
 

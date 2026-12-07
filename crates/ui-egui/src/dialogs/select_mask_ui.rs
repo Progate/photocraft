@@ -468,7 +468,7 @@ fn selected_pixels(selection: Option<&Surface>, area: Rect) -> usize {
 
 /// Runs `run` with an engine `JobCtx` that is cancelled when the framework's `cancel` is: the engine's refinement
 /// checks the `JobCtx`, the framework job its `Cancel`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn with_engine_cancel<T: Send>(cancel: &Cancel, run: impl FnOnce(&JobCtx) -> T + Send) -> T {
     let ctx = JobCtx::new();
     let done = AtomicBool::new(false);
@@ -489,7 +489,7 @@ fn with_engine_cancel<T: Send>(cancel: &Cancel, run: impl FnOnce(&JobCtx) -> T +
 }
 
 /// Without threads the framework's `Cancel` is checked before the refinement and after it.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn with_engine_cancel<T>(_cancel: &Cancel, run: impl FnOnce(&JobCtx) -> T) -> T {
     run(&JobCtx::new())
 }

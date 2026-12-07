@@ -28,7 +28,7 @@ use craft::ui::style::{ComponentStyle, DataColor, StyleColor, StyleCx, TypeRole}
 use egui::{Color32, Rect, Response, Vec2};
 use photocraft_geom::{Rect as DRect, TILE_SIZE, TileCoord};
 use photocraft_raster::{Surface, Tile};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use rayon::prelude::*;
 
 use crate::PhotocraftApp;
@@ -78,13 +78,13 @@ pub fn tile_infos(s: &Surface, parallel: bool) -> Vec<TileInfo> {
     }
     let distinct: Vec<(usize, &Arc<Tile>)> = by_ptr.into_iter().collect();
     // rayon is a native-only dependency; the web build hashes serially.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let hashed: Vec<(usize, u64)> = if parallel {
         distinct.par_iter().map(|(p, t)| (*p, content_hash(t))).collect()
     } else {
         distinct.iter().map(|(p, t)| (*p, content_hash(t))).collect()
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let hashed: Vec<(usize, u64)> = {
         let _ = parallel;
         distinct.iter().map(|(p, t)| (*p, content_hash(t))).collect()

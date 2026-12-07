@@ -1173,9 +1173,9 @@ pub fn settle() {
 }
 
 fn log_error(msg: &str) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     eprintln!("photocraft: {msg}");
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = msg;
 }
 

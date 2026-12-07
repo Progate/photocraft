@@ -841,7 +841,7 @@ fn the_saved_presets_hold_no_null() {
 }
 
 /// A file an older version wrote, with the built-in libraries spelled out.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spelled_out_file(dir: &std::path::Path) {
     let old = crate::session();
     let mut spelled_out = old.saved_prefs();
@@ -853,7 +853,7 @@ fn spelled_out_file(dir: &std::path::Path) {
 }
 
 /// A launch on a store: the session takes the store's values, then the store the session's form.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn launch(store: &mut craft::settings::SettingsStore<crate::prefs::SavedPrefs>) -> crate::Session {
     let mut s = crate::session();
     s.set_saved_prefs(store.get().clone());
@@ -862,7 +862,7 @@ fn launch(store: &mut craft::settings::SettingsStore<crate::prefs::SavedPrefs>) 
 }
 
 /// One instance: the spelled-out file takes the new form at its next save.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_spelled_out_file_takes_the_new_form_at_its_next_save() {
     let dir = tempfile::tempdir().expect("a temp folder");
@@ -882,7 +882,7 @@ fn a_spelled_out_file_takes_the_new_form_at_its_next_save() {
 
 /// Two instances open a spelled-out file. B launches, changes its shapes and saves; only then does
 /// A launch and save an unrelated preference. A's save keeps B's shapes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn settling_at_launch_keeps_another_instances_library_change() {
     let dir = tempfile::tempdir().expect("a temp folder");

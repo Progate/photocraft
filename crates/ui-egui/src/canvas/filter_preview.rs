@@ -48,7 +48,7 @@ pub(crate) fn direct_filter_preview_factor(app: &PhotocraftApp, doc: &Document, 
 }
 
 fn filter_preview_view_limit(app: &PhotocraftApp, doc: &Document, k: u32) -> u32 {
-    if cfg!(target_arch = "wasm32") { k } else { crate::proxy::view_factor(k, app.current_zoom(), crate::proxy::planning_area(app, doc)) }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { k } else { crate::proxy::view_factor(k, app.current_zoom(), crate::proxy::planning_area(app, doc)) }
 }
 
 /// The open adjustment dialog (a plain one or a Smart Filter edit) while its preview shows: its dialog id and what OK
@@ -151,7 +151,7 @@ pub(crate) fn ensure_filter_preview(app: &mut PhotocraftApp, idx: usize, ctx: &e
     // Every filter's preview computes off the UI thread in the desktop app: Gaussian Blur at
     // 1000 px takes long enough to freeze the window. Once the slider settles, a preview still
     // running for an older value is cancelled.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.background_jobs {
         app.filter_preview_worker.supersede(&request, crate::gpu_canvas::now_ms());
         if let Some((finished, computed)) = app.filter_preview_worker.poll() {

@@ -549,7 +549,7 @@ impl Compositor {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod pattern_upload_tests {
     use super::*;
     use photocraft_color::{ColorMode, PixelFormat, SampleType};

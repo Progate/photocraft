@@ -10,7 +10,7 @@ use crate::prefs::RawColorSpace;
 type Prior = (CameraRaw, Option<photocraft_io::camera_raw_xmp::Crop>);
 
 /// Read only a bounded regular XMP file. No ambient sidecar reads are granted to gated sessions.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn prior_settings(path: Option<&str>) -> Result<Option<Prior>> {
     use std::io::Read;
     let Some(path) = path else { return Ok(None) };
@@ -38,7 +38,7 @@ fn prior_settings(path: Option<&str>) -> Result<Option<Prior>> {
     Ok(Some((settings, report.crop)))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn prior_settings(path: Option<&str>) -> Result<Option<Prior>> {
     if path.is_some() { Err(EngineError::Other("cannot read RAW sidecars on the web".into())) } else { Ok(None) }
 }

@@ -131,7 +131,7 @@ use W::{F, I, U};
 mod batch;
 mod cells;
 mod consts;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod context;
 mod convert;
 mod encode;
@@ -139,7 +139,7 @@ mod fx_passes;
 mod kit;
 mod paging;
 mod pipelines;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod readback;
 mod setup;
 pub use setup::{BuildFailure, BuildFailureKind};
@@ -150,7 +150,7 @@ use batch::{BATCH, batch_kernel, batch_op_words, batch_runs, op_words, run_start
 #[cfg(test)]
 use consts::OP_UNIFORM;
 pub use consts::{ACC_FORMAT, CHUNK, FX_BUDGET, PAGE, PATTERN_BUDGET, PATTERN_IDLE_FRAMES, RESIDENT_BUDGET};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use context::{GpuContextError, NativeContext, NativeContextOptions};
 use convert::W;
 #[cfg(test)]
@@ -162,7 +162,7 @@ pub use paging::OVER_BUDGET;
 use paging::first_error;
 #[cfg(test)]
 use paging::{lru_victims, uniform_buffer_len};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use readback::{ReadbackError, render_bands, render_to_vec, render_to_vec_stats};
 #[cfg(test)]
 use textures::TexKind;

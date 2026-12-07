@@ -32,14 +32,14 @@ pub use crate::state::{LinkScan, Stamp};
 
 /// Stamps `file`, a linked path resolved by [`crate::doc_path`]; `None` (not looked at, like a
 /// missing file) when it is not followed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn stamp(file: Option<&std::path::Path>) -> Option<Stamp> {
     let meta = std::fs::metadata(file?).ok()?;
     let modified = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
     Some((meta.len(), modified.as_nanos()))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn stamp(_: Option<&std::path::Path>) -> Option<Stamp> {
     None
 }
@@ -99,7 +99,7 @@ pub trait LinkWatchExt {
 
 impl LinkWatchExt for Session {
     fn start_link_scan(&mut self) {
-        if self.link_scan.is_some() || cfg!(target_arch = "wasm32") {
+        if self.link_scan.is_some() || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return;
         }
         let Some(st) = self.active() else { return };
@@ -158,7 +158,7 @@ impl LinkWatchExt for Session {
 fn note_missing_links(s: &mut Session, doc: u64, now: &[(String, Vec<u64>, Option<Stamp>)]) {
     let open: HashSet<u64> = s.documents().iter().map(|d| d.doc.id.0).collect();
     let mut missing: HashSet<(u64, String)> = s.link_missing.iter().filter(|(d, _)| *d != doc && open.contains(d)).cloned().collect();
-    if !cfg!(target_arch = "wasm32") {
+    if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         let document = s.active().and_then(|st| st.path.clone());
         for (path, _, stamp) in now {
             if stamp.is_none() && crate::doc_path::resolve_in(path, document.as_deref().map(std::path::Path::new)).is_ok() {

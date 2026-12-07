@@ -494,7 +494,7 @@ fn poll(ctx: &egui::Context) {
 /// spawn fails), delivered through `app.hist_job`.
 fn spawn(app: &mut PhotocraftApp, doc: Arc<Document>, key: HistKey, source: HistSource, space: ToneSpace) {
     let (tx, rx) = std::sync::mpsc::channel();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let spawned = {
         let doc = doc.clone();
         let tx = tx.clone();
@@ -507,7 +507,7 @@ fn spawn(app: &mut PhotocraftApp, doc: Arc<Document>, key: HistKey, source: Hist
             })
             .is_ok()
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let spawned = false;
     if !spawned {
         let t0 = crate::gpu_canvas::now_ms();

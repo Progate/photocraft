@@ -444,7 +444,7 @@ fn an_embedded_svg_gets_only_the_nesting_depth_the_drawing_left() {
 }
 
 /// Accepted maximum-depth markup and deep embedded drawings must render correctly on the caller's unchanged small stack.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn accepted_deep_svg_and_embedded_children_do_not_exhaust_a_small_caller_stack() {
     std::thread::Builder::new()
@@ -472,7 +472,7 @@ fn accepted_deep_svg_and_embedded_children_do_not_exhaust_a_small_caller_stack()
 }
 
 /// Multiple children and opacity retain the groups: parsing alone on a worker is insufficient.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn retained_deep_svg_groups_lower_render_and_drop_on_a_bounded_worker() {
     // Native document compositing has its own recursive stack requirements. Keep only this

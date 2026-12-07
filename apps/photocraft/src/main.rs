@@ -47,7 +47,7 @@ mod mac_window;
 mod process_identity;
 mod profile_root;
 // Pure logic is tested on every platform; only Linux runs the check.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod external_svg;
 #[cfg(any(target_os = "linux", test))]
 mod linux_libs;
@@ -507,7 +507,7 @@ fn main() -> eframe::Result {
     // Then, so the panic hook and every start-up warning are recorded (`logging`).
     let logger = logging::install();
     crash_guard::install_hook();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !launch_profile::current().is_nightly()
         && let Some(done) = craft_update::self_update::finish(&photocraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
     {

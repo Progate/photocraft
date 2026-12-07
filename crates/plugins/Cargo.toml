@@ -21,7 +21,7 @@ thiserror = { workspace = true }
 wasmi = { version = "2.0.0", default-features = false, features = ["std", "validate", "stable", "portable-dispatch"] }
 
 # Bands run in parallel on native; wasm builds stay single-threaded.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rayon = { workspace = true }
 
 # Opening a plug-in file without blocking on a FIFO (the flag constant only).

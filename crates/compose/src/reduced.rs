@@ -216,12 +216,12 @@ pub(crate) fn render_reduced_cells(
             }
         };
         let part = &mut acc[(t0 - oy0) * ow..(t1 - oy0) * ow];
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             use rayon::prelude::*;
             part.par_chunks_mut(ow).enumerate().for_each(|(i, out)| sum_row(t0 + i, out));
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         for (i, out) in part.chunks_mut(ow).enumerate() {
             sum_row(t0 + i, out);
         }
@@ -280,12 +280,12 @@ pub(crate) fn render_reduced_cells(
                     None => Part::Px(render(*part)),
                 }
             };
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let parts: Vec<Part> = {
                 use rayon::prelude::*;
                 tiles.par_iter().map(one).collect()
             };
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let parts: Vec<Part> = tiles.iter().map(one).collect();
             stats.composited += parts.iter().map(|p| if let Part::Px(b) = p { b.px.len() as u64 } else { 0 }).sum::<u64>();
             let (by0, by1) = (y.max(sy0 as i64) as usize, y1 as usize);
@@ -349,12 +349,12 @@ pub(crate) fn render_reduced_cells(
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         acc.par_chunks_mut(ow).enumerate().for_each(|(row, out)| norm_row(row, out));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     for (row, out) in acc.chunks_mut(ow).enumerate() {
         norm_row(row, out);
     }

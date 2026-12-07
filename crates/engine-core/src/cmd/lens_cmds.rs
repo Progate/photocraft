@@ -121,14 +121,14 @@ fn lens_profile(cmd: &str, p: &Value, info: Option<&exif::CameraInfo>) -> Result
         }
         Some(xml.as_bytes().to_vec())
     } else if let Some(path) = path.filter(|path| !path.is_empty()) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             Some(
                 crate::allocation::read_file_within(path, photocraft_algo::lcp::MAX_BYTES as u64)
                     .map_err(|e| bad(cmd, format!("cannot read lens profile: {e}")))?,
             )
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = path;
             return Err(bad(cmd, "profile paths are unavailable on the web; supply profileXml"));
@@ -802,7 +802,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn lcp_smart_filter_replace_path_is_authorized_and_replays_without_the_file() {
         use std::sync::atomic::{AtomicUsize, Ordering};
@@ -901,7 +901,7 @@ mod tests {
         assert!(batch_lcp_profile(&json!({"profileXml": "<broken>"})).is_err());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn lcp_empty_manual_fields_do_not_freeze_auto_profile_across_batch_inputs() {
         let dir = tempfile::tempdir().unwrap();
@@ -941,7 +941,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn lcp_profile_paths_work_for_single_and_batch_commands() {
         let dir = tempfile::tempdir().unwrap();
@@ -1172,7 +1172,7 @@ mod tests {
         s.execute(RAW, json!({"exposure": 1})).unwrap();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn lens_correction_batch_over_files() {
         let dir = std::env::temp_dir().join(format!("pc-lens-{}", std::process::id()));
@@ -1197,6 +1197,6 @@ mod tests {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "lens_batch_close_tests.rs"]
 mod lens_batch_close_tests;

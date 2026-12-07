@@ -14,7 +14,7 @@ use std::fmt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::{Duration, Instant};
 
 /// Outcome of a bounded wait for submitted GPU work.
@@ -168,9 +168,9 @@ impl DeviceHealth {
         if self.lost() {
             return;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.poll(device);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = device;
         if self.lost() {
             return;
@@ -286,7 +286,7 @@ impl DeviceHealth {
     /// Returns whether the device is still healthy afterwards. `Device::poll` panics on a lost
     /// device, so a panic is caught and recorded as a loss (native only; the web has no blocking
     /// wait).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait(&self, device: &wgpu::Device, index: Option<wgpu::SubmissionIndex>) -> bool {
         self.wait_idle(device, index);
         self.is_ok()
@@ -294,7 +294,7 @@ impl DeviceHealth {
 
     /// Like [`Self::wait`], but returns whether the wait completed: `false` also when the poll
     /// itself failed, so the work may still be running.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait_idle(&self, device: &wgpu::Device, index: Option<wgpu::SubmissionIndex>) -> bool {
         if !self.is_ok() {
             return false;
@@ -327,7 +327,7 @@ impl DeviceHealth {
     /// `timeout`. A timeout (or a poll that fails without reporting a loss) marks the device
     /// faulted, so later exports stop submitting work to a wedged GPU instead of each waiting the
     /// full timeout again. A device that was already faulted returns `false` untouched.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait_timeout(&self, device: &wgpu::Device, index: Option<wgpu::SubmissionIndex>, timeout: Duration) -> bool {
         self.wait_timeout_cancellable(device, index, timeout, &|| false) == WaitOutcome::Finished
     }
@@ -336,7 +336,7 @@ impl DeviceHealth {
     /// cancelled headless export stops waiting promptly while keeping the same overall deadline.
     /// A slice timeout means "not finished yet"; only the overall deadline (or a failed poll)
     /// marks the device faulted.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait_timeout_cancellable(
         &self,
         device: &wgpu::Device,
@@ -380,7 +380,7 @@ impl DeviceHealth {
 }
 
 /// What one bounded poll reported.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SlicePoll {
     Done,
@@ -391,7 +391,7 @@ enum SlicePoll {
 /// Wait for `total`, polling in slices no longer than 100 ms and checking `cancelled` between
 /// them. A slice that times out is pending, not a failure; only the overall deadline or a failed
 /// poll ends the wait early.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn wait_slices(total: Duration, cancelled: &(dyn Fn() -> bool + Sync), mut poll: impl FnMut(Duration) -> SlicePoll) -> WaitOutcome {
     const SLICE: Duration = Duration::from_millis(100);
     let start = Instant::now();
@@ -515,7 +515,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn wait_slices_cancel_timeout_and_completion() {
         let never = || false;
         assert_eq!(wait_slices(Duration::ZERO, &never, |_| SlicePoll::Done), WaitOutcome::TimedOut);
@@ -543,7 +543,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn wait_slices_observes_cancel_while_pending() {
         let flag = AtomicBool::new(false);
         let cancelled = || flag.load(Ordering::SeqCst);

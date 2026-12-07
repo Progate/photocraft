@@ -155,7 +155,7 @@ impl PaintThread {
             panic_next: false,
         };
         let shared = Arc::new(Shared { state: Mutex::new(state), changed: Condvar::new() });
-        let thread = if cfg!(target_arch = "wasm32") {
+        let thread = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             None
         } else {
             let worker = shared.clone();

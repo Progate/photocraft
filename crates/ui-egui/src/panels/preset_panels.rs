@@ -143,7 +143,7 @@ pub(crate) fn run(app: &mut PhotocraftApp, id: &str, p: Value) -> Option<Value> 
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "tool_presets_current_tool_only_tests.rs"]
 mod tool_presets_current_tool_only_tests;
 

@@ -68,7 +68,7 @@ fn a_zero_height_source_or_an_overflow_is_an_error() {
     assert!(place_notes(huge, [600, u32::MAX], 1).is_err());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_import_reports_outside_and_keeps_the_history_step() {
     let mut src = Document::new("src", photocraft_doc::Size::new(600, 400), photocraft_color::ColorMode::Rgb, photocraft_color::SampleType::U8);

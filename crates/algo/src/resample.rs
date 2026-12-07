@@ -565,18 +565,18 @@ pub(crate) fn dering(out: &mut Surface, src: &Surface, sx: f64, sy: f64, canvas:
     let bands: Vec<usize> = (0..(dst.height() as usize).div_ceil(BAND)).collect();
     // Bands read disjoint output rows, so each group is written before the next is computed, and
     // the `f32` rows held at once are bounded by the group (#1544).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let group = rayon::current_num_threads().max(1) * 2;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let group = 1;
     for chunk in bands.chunks(group) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let parts: Vec<(Rect, Vec<f32>)> = {
             use rayon::prelude::*;
             let o: &Surface = out;
             chunk.par_iter().map(|&b| band(o, b)).collect()
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let parts: Vec<(Rect, Vec<f32>)> = chunk.iter().map(|&b| band(out, b)).collect();
         #[cfg(test)]
         DERING_MAX_HELD_BANDS.fetch_max(parts.len(), std::sync::atomic::Ordering::Relaxed);
@@ -765,20 +765,20 @@ fn resize_pass(s: &Surface, pass: Pass, canvas: Option<Rect>, budget: usize, ctl
     let bands: Vec<usize> = (0..st.bands()).collect();
     // Bands go into the output a group at a time, so the `f32` rows held at once are bounded by
     // the group, not by the whole destination (#1544).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let group = rayon::current_num_threads().max(1) * 2;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let group = 1;
     for chunk in bands.chunks(group) {
         if ctl.cancelled() {
             return Surface::new(s.format());
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let parts: Vec<(Rect, Vec<f32>)> = {
             use rayon::prelude::*;
             chunk.par_iter().map(|&b| st.band(s, b)).collect()
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let parts: Vec<(Rect, Vec<f32>)> = chunk.iter().map(|&b| st.band(s, b)).collect();
         for (r, d) in parts {
             out.write_region(r, &d);

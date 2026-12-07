@@ -67,7 +67,7 @@ enum BuildMemoryLimit {
 
 /// This build's memory-limit source, from its target.
 fn build_memory_limit() -> BuildMemoryLimit {
-    memory_limit_for(cfg!(target_arch = "wasm32"), cfg!(target_pointer_width = "32"))
+    memory_limit_for(cfg!(all(target_arch = "wasm32", target_os = "unknown")), cfg!(target_pointer_width = "32"))
 }
 
 /// The limit source for a target. The wasm32 check comes first: wasm32 is also 32-bit.

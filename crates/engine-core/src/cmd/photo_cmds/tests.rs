@@ -51,7 +51,7 @@ fn crop(px: &[[f32; 4]], sw: usize, x0: usize, y0: usize, w: usize, h: usize, ga
 }
 
 /// A fresh temporary folder for a test's files.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn temp_dir(name: &str) -> std::path::PathBuf {
     let d = std::env::temp_dir().join(format!("photocraft-photomerge-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
@@ -543,7 +543,7 @@ fn photomerge_rejects_over_budget_sources_before_flattening() {
     assert_eq!(s.active().unwrap().doc.name, "img1");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn photomerge_rejects_an_over_budget_jpeg_sweep_before_decoding() {
     use photocraft_codecs::{ChannelLayout, EncodeOptions, Format, Image};
@@ -593,7 +593,7 @@ fn photomerge_rejects_a_panorama_over_budget_after_loading() {
 }
 
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn photomerge_refuses_an_oversized_file_before_reading_or_decoding_it() {
     let cmd = "file.automate.photomerge";
     let dir = temp_dir("oversized-file");
@@ -611,7 +611,7 @@ fn photomerge_refuses_an_oversized_file_before_reading_or_decoding_it() {
 
 /// A source that cannot be opened is a file error under a budget too, not a memory error.
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn photomerge_reports_a_missing_file_as_a_file_error_under_a_budget() {
     let cmd = "file.automate.photomerge";
     let missing = temp_dir("missing-file").join("does-not-exist.png");
@@ -622,7 +622,7 @@ fn photomerge_reports_a_missing_file_as_a_file_error_under_a_budget() {
 }
 
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn photomerge_file_source_is_charged_beside_the_sources_already_loaded() {
     let cmd = "file.automate.photomerge";
     let px = scene(260, 200, 4);

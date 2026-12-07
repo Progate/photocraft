@@ -565,9 +565,9 @@ fn kept_name_folder(path: &str, base: &str, ext: &str) -> Option<String> {
 
 /// Runs Save for Web with `p`, which says where to write.
 fn save_for_web(app: &mut PhotocraftApp, p: Value) -> Result<Value, String> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let result = download_for_web(app, p);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let result = app.run(WEB_COMMAND, p);
     let r = result.inspect_err(|error| {
         app.ui.status = error.clone();
@@ -584,7 +584,7 @@ fn save_for_web(app: &mut PhotocraftApp, p: Value) -> Result<Value, String> {
     Ok(r)
 }
 
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn download_for_web(app: &mut PhotocraftApp, mut p: Value) -> Result<Value, String> {
     // Browser downloads have no directory hierarchy. Keep the HTML's image and spacer URLs
     // beside the downloaded page, matching the names handed to the platform service.

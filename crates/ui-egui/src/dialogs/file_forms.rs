@@ -243,7 +243,7 @@ fn export_paths(app: &mut PhotocraftApp, result: &ParamResult) -> Result<Value, 
     let outcome = app.pick_export(&suggested, move |app, path| {
         app.refocus(doc)?;
         let mut params = params;
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             let r = crate::actions::run_step_dialog(app, dialog, PATHS_TO_FILE, params)?;
             let text = r["ai"].as_str().unwrap_or_default().to_string();
             let write = app.services.write.as_mut().ok_or("no writer configured")?;

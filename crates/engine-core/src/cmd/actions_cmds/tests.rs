@@ -1241,7 +1241,7 @@ fn bad_params_do_not_panic() {
     assert!(crate::commands::command_specs().iter().any(|c| c.id == "actions.play" && !c.journal && c.menu.is_empty()));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn actions_persist_with_the_preset_store() {
     let dir = std::env::temp_dir().join(format!("pc-actions-{}-persist", std::process::id()));

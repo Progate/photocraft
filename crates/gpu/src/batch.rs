@@ -199,7 +199,7 @@ pub(crate) fn submit_batch(
         t.split(&mut done, encoder);
     }
     let prev = last.replace(queue.submit([done.finish()]));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(prev) = prev {
         match health {
             Some(h) => {
@@ -210,6 +210,6 @@ pub(crate) fn submit_batch(
             }
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (prev, health);
 }

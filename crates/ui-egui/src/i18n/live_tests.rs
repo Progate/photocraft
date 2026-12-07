@@ -156,7 +156,7 @@ fn cjk_font_order_follows_the_selected_language() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn korean_glyphs_remain_available_after_repeated_language_switches() {
     if !needs_catalogs() {

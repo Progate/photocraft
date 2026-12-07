@@ -65,7 +65,7 @@ pub use ora::losses as ora_losses;
 pub mod pattern_map;
 mod pcraft_cache;
 pub mod pdf;
-#[cfg(all(feature = "pdf-editable", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "pdf-editable", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod pdf_editable;
 mod pdf_import;
 mod pdn;
@@ -1589,7 +1589,7 @@ mod tests {
 
     /// A nested PSD import still enforces the caller's explicit bounds before it spends the
     /// parent's allowance, and one within those bounds is charged exactly once.
-    #[cfg(not(any(target_arch = "wasm32", target_pointer_width = "32")))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")))]
     #[test]
     fn nested_psd_import_enforces_the_callers_local_bounds_before_charging_the_parent() {
         let gb = 1u64 << 30;

@@ -207,7 +207,7 @@ fn damage_confirmation_precedes_the_profile_question() {
 }
 
 /// Verifies background decoding shows only the damage prompt when no profile question exists.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn background_damage_only_open_does_not_create_a_spurious_profile_question() {
     let mut app = app();
@@ -262,7 +262,7 @@ fn memory_confirmation_dialog_and_cancel_lifecycle() {
 /// file when it carries the one-shot approval. A tiny fixture under a scoped estimate charge
 /// reaches the real approval window, so dropping the approval flag or the bound estimate in the
 /// retry leaves the prompt (and no document) instead of passing silently.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn memory_confirmation_resume_inline_success() {
     if cfg!(target_pointer_width = "32") {
@@ -305,7 +305,7 @@ fn memory_confirmation_resume_inline_success() {
 /// #10897: a background open carries the same scoped estimate into its worker through the
 /// explicitly captured test scope (never a global mock), so the real job raises the approval
 /// prompt; the retry then opens the file only with the one-shot approval.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn memory_confirmation_resume_background_success() {
     if cfg!(target_pointer_width = "32") {
@@ -705,7 +705,7 @@ fn memory_approval_routes_through_the_file_approve_memory_command() {
 /// window. This target is compile-checked, not executed, by the current CI (`cargo xtask wasm`
 /// checks the crates without test targets); the same web policy is exercised on native by
 /// `photocraft_io::memory`'s web-policy tests.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[test]
 fn web_memory_prompt_offers_consent_within_the_two_gib_product_cap() {
     let gb = 1u64 << 30;
@@ -829,7 +829,7 @@ fn reopening_a_file_whose_memory_prompt_waits_does_not_queue_a_duplicate() {
 }
 
 /// A tiny PNG so a set can hold one PSD that needs approval and one flat file that opens at once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn png_file() -> Vec<u8> {
     let img = photocraft_codecs::Image::from_u8(2, 2, photocraft_codecs::ChannelLayout::Rgb, vec![10; 2 * 2 * 3]).unwrap();
     photocraft_codecs::encode(&img, photocraft_codecs::Format::Png, &Default::default()).unwrap()
@@ -837,7 +837,7 @@ fn png_file() -> Vec<u8> {
 
 /// #10897: a set opened inline keeps the charged PSD's place in the set through its memory
 /// prompt: the prompt carries the batch order and the answered file lands before the later member.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn inline_set_keeps_the_memory_prompted_file_in_batch_order() {
     if cfg!(target_pointer_width = "32") {
@@ -873,7 +873,7 @@ fn inline_set_keeps_the_memory_prompted_file_in_batch_order() {
 
 /// A real tiny layered TIFF: a small two-layer RGB document exported with Photoshop layer data.
 /// The fixture is the actual file the UI opens, not a fabricated preflight.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn exported_layered_tiff(w: u32, h: u32) -> Vec<u8> {
     use photocraft_doc::{Document, Layer, LayerContent};
     use photocraft_raster::Surface;
@@ -894,7 +894,7 @@ fn exported_layered_tiff(w: u32, h: u32) -> Vec<u8> {
 /// terminal string, so without that routing this open fails instead of prompting. The real
 /// two-layer fixture plus the scoped estimate charge land in the confirmation band under a fixed
 /// 5 GiB, and the prompt arrives before any composite pixel is decoded.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn inline_layered_tiff_prompts_before_decoding_and_opens_or_declines() {
     if cfg!(target_pointer_width = "32") {
@@ -952,7 +952,7 @@ fn inline_layered_tiff_prompts_before_decoding_and_opens_or_declines() {
 
 /// A TIFF whose Photoshop layer tag cannot be read still opens flattened through the typed path,
 /// with its warning: routing TIFF magic to typed IO must not turn a malformed tag into a refusal.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn inline_tiff_with_a_malformed_layer_tag_opens_flattened() {
     use photocraft_codecs::{ChannelLayout, EncodeOptions, Format, Image, SampleType};
@@ -973,7 +973,7 @@ fn inline_tiff_with_a_malformed_layer_tag_opens_flattened() {
 
 /// #10897: a file dropped on a tab slot keeps that slot through an inline memory prompt, even
 /// though the open completes later (before, it appended to the end of the tab strip).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn inline_drop_slot_survives_the_memory_prompt() {
     if cfg!(target_pointer_width = "32") {
@@ -1033,7 +1033,7 @@ fn confirmed_damaged_smart_object_opens_are_admitted_as_smart_objects_with_disti
 /// A real inline decode after consent fails on a tiny recognized PSD header. Its raw approval
 /// error is unchanged; typed UI confirmation acknowledges delivery. The alert names the source
 /// and the next prompt retains its batch.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn failed_inline_memory_approval_alerts_once_and_preserves_the_next_prompt_and_error_reply() {
     for (name, file_name) in [("failed.psd", None), ("failed.psd", Some("failed.psd")), ("Untitled-1", Some("template.psdt"))] {
@@ -1043,7 +1043,7 @@ fn failed_inline_memory_approval_alerts_once_and_preserves_the_next_prompt_and_e
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn check_failed_memory_approval_case(name: &str, file_name: Option<&str>, typed: bool) {
     // File-backed decoding reads the complete 26-byte header before parsing it. Give both
     // routes that same header so the unsupported version, rather than EOF, is the failure.

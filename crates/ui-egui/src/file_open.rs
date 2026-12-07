@@ -76,11 +76,11 @@ pub(crate) fn target_at(at: Option<egui::Pos2>, uncovered: bool, canvas: Option<
 /// place of the operating system's (Windows says "Access is denied" for reading a directory).
 /// `None` for anything else, including a path that can't be inspected: the open reports that.
 pub(crate) fn folder_error(path: &std::path::Path) -> Option<String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if std::fs::metadata(path).is_ok_and(|m| m.is_dir()) {
         return Some(tl!("it is a folder, not a file; drop the files inside it instead").to_string());
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = path;
     None
 }
@@ -326,14 +326,14 @@ impl PhotocraftApp {
     }
 
     /// Read and open the file at `path` (see [`open_file`](Self::open_file)).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn open_path(&mut self, path: &str) -> Result<Vec<String>, String> {
         self.open_path_placed(path, None, None)
     }
 
     /// [`Self::open_path`] for a file dropped on a tab slot or opened as one of a set: the slot
     /// and order survive an inline memory/profile prompt and the document's final placement.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn open_path_placed(&mut self, path: &str, slot: Option<usize>, order: Option<crate::jobs_ui::OpenOrder>) -> Result<Vec<String>, String> {
         if self.show_if_open(path) {
             return Ok(Vec::new());
@@ -356,13 +356,13 @@ impl PhotocraftApp {
         self.open_file_placed(path, &bytes, slot, order)
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn open_path(&mut self, path: &str) -> Result<Vec<String>, String> {
         Err(format!("cannot open paths on the web: {path}"))
     }
 
     /// The web has no filesystem paths: a drop read by the shell arrives as bytes.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn open_path_placed(&mut self, path: &str, _slot: Option<usize>, _order: Option<crate::jobs_ui::OpenOrder>) -> Result<Vec<String>, String> {
         Err(format!("cannot open paths on the web: {path}"))
     }
@@ -847,24 +847,24 @@ fn digit_run(it: &mut std::iter::Peekable<std::str::Chars>) -> String {
     run
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn absolute(p: &str) -> String {
     std::path::absolute(p).map(|a| a.to_string_lossy().to_string()).unwrap_or_else(|_| p.to_string())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn absolute(p: &str) -> String {
     p.to_string()
 }
 
 /// `path` with symlinks, `.` and `..` and (on case-insensitive volumes) letter case resolved;
 /// `None` when it can't be (a missing file).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn canonical(path: &str) -> Option<std::path::PathBuf> {
     std::fs::canonicalize(path).ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn canonical(_path: &str) -> Option<std::path::PathBuf> {
     None
 }

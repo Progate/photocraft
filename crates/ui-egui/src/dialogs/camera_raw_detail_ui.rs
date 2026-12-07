@@ -192,7 +192,7 @@ impl DetailPreview {
                 ctx.request_repaint();
             }
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // A closed dialog can leave one non-interruptible engine stage finishing. Serialize
             // that work with the next dialog instead of multiplying its peak memory.
@@ -208,7 +208,7 @@ impl DetailPreview {
                 }
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             // No browser worker/executor is available here. Preserve the interactive proxy
             // instead of blocking its UI with the full-image engine pipeline.
@@ -451,12 +451,12 @@ pub(crate) fn display_image(
             *o = Color32::from_rgba_unmultiplied(r, g, b, a);
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         pixels.par_chunks_mut(band_rows * width).enumerate().for_each(|(i, out)| band(i, out));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     for (i, out) in pixels.chunks_mut(band_rows * width).enumerate() {
         band(i, out);
     }

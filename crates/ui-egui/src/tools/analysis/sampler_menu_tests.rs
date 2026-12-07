@@ -26,7 +26,7 @@ fn samplers(app: &PhotocraftApp) -> Vec<[f64; 2]> {
 }
 
 /// The mouse opens the same ordered menu the control channel sees, and only a hit can be deleted.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_sampler_menu_only_deletes_the_point_under_the_pointer() {
     use crate::canvas::testing::{control, key};

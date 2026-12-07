@@ -1,6 +1,6 @@
 //! Tests for the headless GPU backend, capability isolation, cache mutation, and CPU/GPU parity.
 
-#[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod gpu_tests {
     use std::fs;
 

@@ -148,7 +148,7 @@ fn a_selection_with_a_hole_or_notch_keeps_the_unshifted_hit() {
 }
 
 /// Completing the shape check after the press must not change the already chosen drag kind.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn classification_completion_during_a_press_keeps_the_drag_kind() {
     use crate::canvas::{ToolEvent, tool_event};

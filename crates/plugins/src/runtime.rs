@@ -86,17 +86,17 @@ impl std::fmt::Debug for Plugin {
 /// When a run must stop: a wall-clock deadline (native) and a flag shared by parallel bands.
 #[derive(Clone)]
 pub(crate) struct Deadline {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     at: std::time::Instant,
     abort: Arc<Mutex<Option<Error>>>,
 }
 
 impl Deadline {
     pub(crate) fn new(limits: &Limits) -> Self {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = limits;
         Self {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             at: std::time::Instant::now() + std::time::Duration::from_millis(limits.wall_time_ms),
             abort: Arc::new(Mutex::new(None)),
         }
@@ -110,7 +110,7 @@ impl Deadline {
         if let Some(error) = self.abort.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone() {
             return Err(error);
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if std::time::Instant::now() >= self.at {
             let error = Error::Limit("time budget".into());
             self.abort(error.clone());

@@ -236,14 +236,14 @@ fn spawn(doc: Arc<Document>, layer: Option<LayerId>, all_layers: bool, px: [i32;
             ctx.request_repaint();
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let spawned = std::thread::Builder::new().name("object-finder".into()).spawn(work);
         if spawned.is_err() {
             // No thread: the receiver reports Disconnected and the next rest retries.
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     work();
     Job { at: px, doc, rx }
 }

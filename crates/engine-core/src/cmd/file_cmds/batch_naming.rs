@@ -336,7 +336,7 @@ pub fn plan_counting(inputs: &[BatchInput], output: &str, format: &str, params: 
     // existing paths so aliases such as `source/./001.png` cannot bypass the check. The default
     // (no template) path keeps its existing in-place behavior. An input that takes no number
     // fails before it is opened, so nothing is written to its name.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let sources: std::collections::HashSet<_> = inputs.iter().filter_map(|i| std::fs::canonicalize(&i.path).ok()).collect();
         for output in outputs.iter().zip(&counted).filter_map(|(output, counts)| counts.then_some(output)) {

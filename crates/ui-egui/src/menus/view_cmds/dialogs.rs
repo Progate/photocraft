@@ -1363,7 +1363,7 @@ pub(crate) fn comps_destination_check(app: &mut PhotocraftApp, result: &ParamRes
     let dir = result.fields.text("dir").unwrap_or_default();
     let message = if dir.trim().is_empty() {
         tl!("Please specify destination.")
-    } else if cfg!(not(target_arch = "wasm32")) && matches!(std::path::Path::new(&dir).try_exists(), Ok(false)) {
+    } else if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && matches!(std::path::Path::new(&dir).try_exists(), Ok(false)) {
         tl!("Destination does not exist.")
     } else {
         return Ok(());
@@ -1712,7 +1712,7 @@ pub(super) fn front(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, para
         "view.newGuideLayout" => Some(crate::guide_layout_ui::open(app).map(opened).ok_or_else(|| "no document".into())),
         "type.warpText" => Some(crate::dialogs::open_command_dialog(app, id, label).map(opened)),
         "file.scripts.loadFilesIntoStack" => Some(Ok(json!({"dialog": crate::stack_dialog::open(app).value().to_string()}))),
-        "file.export.dataSetsAsFiles" if cfg!(target_arch = "wasm32") => Some(Err(tl!("Data Sets as Files is unavailable on the web").to_string())),
+        "file.export.dataSetsAsFiles" if cfg!(all(target_arch = "wasm32", target_os = "unknown")) => Some(Err(tl!("Data Sets as Files is unavailable on the web").to_string())),
         "file.automate.batch" if crate::actions::selected_action(app).is_none() => Some(Err("record an action in the Actions panel first".into())),
         _ if is_form(id) => {
             let (rows, fields) = params_for(app, id)?;

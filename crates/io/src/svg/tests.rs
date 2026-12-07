@@ -1,6 +1,6 @@
 use super::*;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 /// Require shallow, deep and nested private SVG probes to reuse the single native parser worker.
 fn private_svg_parsing_uses_the_same_worker_at_every_depth() {
@@ -19,7 +19,7 @@ fn private_svg_parsing_uses_the_same_worker_at_every_depth() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 /// Keep invalid embedded images optional while recording failed isolation even for non-strict imports.
 fn non_strict_embedded_svg_records_isolation_failure_but_omits_invalid_images() {
@@ -68,7 +68,7 @@ fn bounded_render_rejects_expanded_references_that_exceed_the_app_limit() {
     assert!(error.to_string().contains("layers are nested too deeply"), "{error}");
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[test]
 fn wasm_inline_allowance_bounds_shallow_expanded_references_before_conversion() {
     let limits = tree_limits(MAX_XML_DEPTH, MAX_RASTER_PIXELS);
@@ -518,7 +518,7 @@ fn text_in_missing_fonts_falls_back_to_an_installed_one() {
 /// glyph: fontdb re-reads a file source's whole font on every glyph it outlines, about a
 /// millisecond a character. The face text is set in comes from memory, and the outlines
 /// match the same font loaded from memory in the first place.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn text_in_a_font_on_disk_is_set_from_memory() {
     fn inter_on_disk() -> Arc<usvg::fontdb::Database> {
@@ -546,7 +546,7 @@ fn text_in_a_font_on_disk_is_set_from_memory() {
 /// A font file that no longer loads (replaced or cut short since fontdb indexed it) keeps its
 /// faces in the database and isn't remembered: once the file is whole again, text is set
 /// from it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_font_file_gone_bad_since_indexing_is_not_cached() {
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -579,7 +579,7 @@ fn a_font_file_gone_bad_since_indexing_is_not_cached() {
 
 /// Imports that miss the cache for the same file at once read it once: every one sets its
 /// text from the same bytes, not a copy of its own next to the kept one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn imports_missing_the_same_font_at_once_share_one_read() {
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -624,7 +624,7 @@ fn imports_missing_the_same_font_at_once_share_one_read() {
 /// character map once per process, not the whole file on every text element (430 ms an
 /// element with 273 installed faces). A second import still finds the fallback face after
 /// its file stopped being readable, so it didn't go back to the disk.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_fallback_search_reads_each_font_file_once() {
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -663,7 +663,7 @@ fn the_fallback_search_reads_each_font_file_once() {
 
 /// #9671: the kept `cmap` is the one usvg reads (the last such record of a linear walk), also
 /// in a font whose table directory isn't sorted by tag, where a binary search misses it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_fallback_search_reads_the_cmap_of_an_unsorted_font() {
     fn inter_and_unsorted_mono_on_disk() -> Arc<usvg::fontdb::Database> {
@@ -695,7 +695,7 @@ fn the_fallback_search_reads_the_cmap_of_an_unsorted_font() {
 
 /// #9406: moving a font collection into memory keeps its faces in their order, so the
 /// fallback search for a later text still finds the face it found on disk first.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_collection_in_memory_keeps_its_face_order() {
     fn collection_on_disk() -> Arc<usvg::fontdb::Database> {

@@ -2,29 +2,29 @@ use super::{EngineError, Result, Session};
 
 // ---------- file system (native only) ----------
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn is_file(path: &str) -> bool {
     std::path::Path::new(path).is_file()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn is_file(_path: &str) -> bool {
     false
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Every file the engine opens is read here: in bounded reads, with a clear error when it does
 /// not fit in memory (see [`photocraft_format::read`]).
 pub(crate) fn read_file(path: &str) -> Result<Vec<u8>> {
     photocraft_format::read_file(std::path::Path::new(path)).map_err(|e| EngineError::Other(format!("{path}: {e}")))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn read_file(path: &str) -> Result<Vec<u8>> {
     Err(EngineError::Other(format!("cannot read {path}: no file system on the web")))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// [`read_file`] with the caller's own byte limit: a larger file is refused without being read,
 /// for a caller that has to fit it into what is left of a memory budget. The `io::Error` is
 /// returned as is, so the caller can tell a file over its limit (`FileTooLarge`, `OutOfMemory`)
@@ -33,19 +33,19 @@ pub(crate) fn read_file_limited(path: &str, max: u64) -> std::io::Result<Vec<u8>
     photocraft_format::read_file_limited(std::path::Path::new(path), max)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn read_file_limited(path: &str, _max: u64) -> std::io::Result<Vec<u8>> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, format!("cannot read {path}: no file system on the web")))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Every file the engine writes goes through here: crash-safe (temp file + fsync + rename, see
 /// [`photocraft_format::atomic`]), so a failed save never destroys the previous file.
 pub(crate) fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
     photocraft_format::atomic_write(std::path::Path::new(path), bytes).map_err(|e| EngineError::Other(e.to_string()))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn write_file(path: &str, _bytes: &[u8]) -> Result<()> {
     Err(EngineError::Other(format!("cannot write {path}: no file system on the web")))
 }
@@ -56,7 +56,7 @@ pub fn list_images(dir: &str) -> Result<Vec<String>> {
 }
 
 /// Sorted regular files, optionally retaining unsupported names for per-file Batch errors.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn list_files(dir: &str, include_non_images: bool) -> Result<Vec<String>> {
     let rd = std::fs::read_dir(dir).map_err(|e| EngineError::Other(format!("{dir}: {e}")))?;
     let mut out = Vec::new();
@@ -76,13 +76,13 @@ pub(super) fn list_files(dir: &str, include_non_images: bool) -> Result<Vec<Stri
     Ok(out)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn list_files(dir: &str, _include_non_images: bool) -> Result<Vec<String>> {
     Err(EngineError::Other(format!("cannot list {dir}: no file system on the web")))
 }
 
 /// The web has no folder entries to filter: every name passes, as before.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn openable_name(_path: &str) -> bool {
     true
 }
@@ -90,7 +90,7 @@ pub(crate) fn openable_name(_path: &str) -> bool {
 /// Whether a folder entry is one the batch commands open: an `OPENABLE` extension, an extension
 /// of a format `photocraft-codecs` reads in this build, or GIMP's gzipped `.xcf.gz`, whose last
 /// extension alone says nothing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn openable_name(path: &str) -> bool {
     let lower = file_name(path).to_ascii_lowercase();
     lower.ends_with(".xcf.gz")
@@ -104,7 +104,7 @@ pub(crate) fn openable_name(path: &str) -> bool {
 /// import falls back to the embedded JPEG preview with only a warning, which a batch must not
 /// process silently. Also `.tx` render textures: they open as the TIFF they are, but `tx` isn't a
 /// TIFF extension, so a save under that name isn't a plain TIFF without its MIP levels.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const OPENABLE: &[&str] = &[
     "pdn", "ora", "xcf", "xcfgz", "kra", "krz", "psd", "psb", "psdt", "pcraft", "svg", "svgz", "af", "afdesign", "afphoto", "afpub", "dng", "cr2", "nef",
     "nrw", "arw", "pef", "tx",
@@ -217,7 +217,7 @@ pub fn same_file(a: impl AsRef<std::path::Path>, b: impl AsRef<std::path::Path>)
 /// Resolve a future output path component by component. Existing symlinks are followed before
 /// applying a later `..`, while components not created yet are kept so a new `x/../file` still
 /// resolves to the file it would reach after `x` is created.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn destination_identity(path: &std::path::Path) -> Option<std::path::PathBuf> {
     use std::path::{Component, PathBuf};
     let absolute = if path.is_absolute() { path.to_path_buf() } else { std::env::current_dir().ok()?.join(path) };
@@ -283,7 +283,7 @@ pub fn same_destination(a: impl AsRef<std::path::Path>, b: impl AsRef<std::path:
     if same_file(a, b) {
         return true;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         match (destination_identity(a), destination_identity(b)) {
             (Some(a), Some(b)) => {
@@ -299,7 +299,7 @@ pub fn same_destination(a: impl AsRef<std::path::Path>, b: impl AsRef<std::path:
             _ => true,
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     false
 }
 

@@ -49,7 +49,7 @@ fn simulated() -> Option<u64> {
 }
 
 /// The most linear memory a wasm32 module can address.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const WASM32_CEILING: u64 = 4 << 30;
 
 /// `true` when `bytes` can be allocated in one piece right now. Always `true` off the web.
@@ -60,14 +60,14 @@ fn can_allocate(bytes: u64) -> bool {
     trial(bytes)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn trial(bytes: u64) -> bool {
     let Ok(bytes) = usize::try_from(bytes) else { return false };
     let mut probe: Vec<u8> = Vec::new();
     probe.try_reserve_exact(bytes).is_ok()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn trial(_bytes: u64) -> bool {
     true
 }
@@ -93,13 +93,13 @@ pub fn below(bytes: u64) -> bool {
     linear_memory_left().is_some_and(|left| left < bytes)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn linear_memory_left() -> Option<u64> {
     let used = (core::arch::wasm32::memory_size::<0>() as u64).saturating_mul(64 << 10);
     Some(WASM32_CEILING.saturating_sub(used))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn linear_memory_left() -> Option<u64> {
     None
 }

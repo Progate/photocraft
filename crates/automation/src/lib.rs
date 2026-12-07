@@ -36,9 +36,9 @@ pub use headless::Headless;
 pub use server::{Backend, PhotocraftMcp};
 pub use workspace::AuthorizedWorkspace;
 
-#[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod gpu;
-#[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use gpu::GpuRenderer;
 
 #[derive(Debug, thiserror::Error)]

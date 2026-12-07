@@ -10,7 +10,7 @@ workspace = true
 [dependencies]
 serde_json = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # In-process resident memory for the benchmarks (`perf`; MIT OR Apache-2.0). `always_use_statm`:
 # on Linux read /proc/self/statm, not /proc/self/smaps, which walks every mapping under the mmap
 # lock and made the 2 ms sampler thread a fifth of a large bench's CPU time.

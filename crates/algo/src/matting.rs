@@ -487,12 +487,12 @@ fn refine_mask_with(
         let out = refine_buffer_with(img.as_ref(), &m, rw, rh, p, bb);
         (*t, core(&out))
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let results: Vec<(Rect, Vec<u8>)> = {
         use rayon::prelude::*;
         tiles.par_iter().map(run).collect()
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let results: Vec<(Rect, Vec<u8>)> = tiles.iter().map(run).collect();
     let bw = bbox.width() as usize;
     let mut out = vec![0u8; bw * bbox.height() as usize];
@@ -630,12 +630,12 @@ pub fn refine_surface_with_interrupt(
             pending.clear();
             return Ok(());
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let results: Vec<_> = {
             use rayon::prelude::*;
             pending.par_iter().map(&run).collect()
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let results: Vec<_> = pending.iter().map(&run).collect();
         if interrupt.cancelled() {
             pending.clear();
@@ -789,12 +789,12 @@ fn tiles_of(area: Rect) -> Vec<Rect> {
 /// Maps a function over tile rectangles in parallel on native targets.
 #[cfg(test)]
 fn par_tiles<T: Send>(tiles: &[Rect], f: impl Fn(&Rect) -> Option<T> + Sync + Send) -> Vec<T> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         tiles.par_iter().filter_map(f).collect()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         tiles.iter().filter_map(f).collect()
     }

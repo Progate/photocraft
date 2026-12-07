@@ -20,7 +20,7 @@ const HOME_CARD_ZOOM: f32 = 1.65;
 /// Show Home Recent Files off.
 pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
-    let show_recent = !cfg!(target_arch = "wasm32") && app.session.prefs().interface.show_home_recent_files;
+    let show_recent = !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && app.session.prefs().interface.show_home_recent_files;
     let recent = if show_recent { crate::home_recent_ui::recent_files(app, HOME_RECENT) } else { Vec::new() };
     let thumbs = crate::home_recent_ui::thumbnails(&ctx);
     // The source reads the app, so the page binds copies of the view and the sort and they are written back after.
@@ -67,12 +67,12 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
 /// Shows a recent file selected in the system file manager; a failure goes to the status line, as the other open
 /// errors do. The start screen offers Show in Folder only where the platform can reveal a file.
 fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Err(e) = craft::platform::open::reveal(path) {
         app.ui.status = e;
         app.ui.status_error = true;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (app, path);
 }
 

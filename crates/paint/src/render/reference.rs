@@ -332,7 +332,7 @@ fn cached_profiles_match_scalar_for_small_and_transformed_dabs() {
 }
 
 /// Dabs that take the general loop, each with the context and flags that select a feature.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn general_loop_cases() -> Vec<(&'static str, BrushContext, Dab, bool, bool)> {
     let tip = GrayTile::from_fn(16, 12, |x, y| ((x + 2 * y) % 7) as f32 / 6.0 + 0.1);
     let base = || BrushSettings { hardness: 0.25, ..Default::default() };
@@ -380,24 +380,24 @@ fn general_loop_cases() -> Vec<(&'static str, BrushContext, Dab, bool, bool)> {
     ]
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct RestoreThreshold;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for RestoreThreshold {
     fn drop(&mut self) {
         set_parallel_min_pixels(DEFAULT_PARALLEL_MIN_PIXELS);
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn bits(v: &[f32]) -> Vec<u32> {
     v.iter().map(|x| x.to_bits()).collect()
 }
 
 /// Rows of the general loop run on the thread pool from a quarter of the pixels the round path
 /// needs, and give the bits the serial loop gives.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn general_loop_rows_match_serially_and_in_parallel() {
     let _restore = RestoreThreshold;
@@ -425,7 +425,7 @@ fn general_loop_rows_match_serially_and_in_parallel() {
 }
 
 /// The parallel general loop gives the bits of the frozen serial loop.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn parallel_general_loop_matches_the_frozen_reference() {
     let _restore = RestoreThreshold;
@@ -443,7 +443,7 @@ fn parallel_general_loop_matches_the_frozen_reference() {
 }
 
 /// Empty rects and non-finite dabs return normally from the general loop at either threshold.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn general_loop_survives_empty_rects_and_nan_dabs() {
     let _restore = RestoreThreshold;

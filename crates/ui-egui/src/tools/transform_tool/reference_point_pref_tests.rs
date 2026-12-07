@@ -59,7 +59,7 @@ fn assert_transform(h: &mut AppHarness, show: bool) {
     if show {
         assert_eq!(transform.pivot(), transform.rect().center(), "the reference point begins at the center");
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let ctx = h.ctx.clone();
         let (request, _receiver) = crate::control::ControlRequest::new("ui.inspect", json!({}));

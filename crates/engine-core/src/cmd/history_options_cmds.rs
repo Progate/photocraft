@@ -98,11 +98,11 @@ pub fn snapshot_on_save(s: &mut Session) -> Option<u64> {
 /// The local time as `HH:MM:SS`, the name of a snapshot made on save; `None` without a clock
 /// (the web build), where the snapshot gets the camera button's "Snapshot N" instead.
 fn save_snapshot_name() -> Option<String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         Some(chrono::Local::now().format("%H:%M:%S").to_string())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         None
     }

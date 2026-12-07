@@ -384,7 +384,7 @@ pub(crate) fn show(app: &mut PhotocraftApp, ui: &mut egui::Ui, panels_hidden: bo
         && matches!(layout.place(&TOOLBAR.to_owned()), Some(PanelPlace::Dock { ref path, column: 0, .. })
             if matches!(layout.root.as_ref().and_then(|root| node_at(root, path)),
                 Some(Node::Dock { side: DockEdge::Start, columns, .. }) if columns.len() == 2));
-    let config = DockConfig::default().group_order_items(true).native_windows(cfg!(not(target_arch = "wasm32")));
+    let config = DockConfig::default().group_order_items(true).native_windows(cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))));
     let output: DockAreaOutput<String> = {
         let mut panels = Panels { app: &mut *app };
         let mut area = DockArea::new(tl!("Panels").to_string(), Bind::given(workspace), &*specs, &mut panels, config);
@@ -723,7 +723,7 @@ fn iconic_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, Stri
 /// `window.panel.window {panel, native?}`: floats a docked panel's group, whose window the dock gives an OS window of
 /// its own on the desktop; `native: false` keeps a floating window in the main window.
 fn window_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, String> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err("floating panels stay in the page on the web".into());
     }
     let fields = fields(params)?;
@@ -1167,7 +1167,7 @@ mod tests;
 mod tool_presets_default_width_tests;
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native_tests;
 
 #[cfg(test)]

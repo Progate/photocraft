@@ -543,7 +543,7 @@ fn comps_to_files(s: &mut Session, p: &Value) -> Result<Value> {
 fn destination(p: &Value) -> Result<String> {
     let nonblank = |key| p.get(key).and_then(Value::as_str).filter(|path| !path.trim().is_empty());
     let dir = nonblank("dir").or_else(|| nonblank("output")).ok_or_else(|| EngineError::Other("Please specify destination.".into()))?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if matches!(std::path::Path::new(dir).try_exists(), Ok(false)) {
         return Err(EngineError::Other(format!("Destination does not exist: {dir}")));
     }

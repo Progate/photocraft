@@ -847,12 +847,12 @@ fn warp(
         }
         Ok(())
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         tiles.into_par_iter().try_for_each(|tile| warp_and_write(&tile))?;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     for tile in tiles {
         warp_and_write(&tile)?;
     }

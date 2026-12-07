@@ -52,12 +52,12 @@ pub struct BatchInput {
 }
 
 /// Subfolders below a batch input folder are walked at most this deep ("Include All Subfolders").
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const MAX_SUBFOLDER_DEPTH: usize = 32;
 
 /// A batch over subfolders lists at most this many files; a larger tree is an error, not a run
 /// that silently stops partway.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const MAX_SUBFOLDER_FILES: usize = 100_000;
 
 /// [`batch_inputs`] for the commands whose Photoshop dialog has "Include All Subfolders" (Batch,
@@ -88,7 +88,7 @@ fn collect_inputs(p: &Value, cmd: &str, output: &str, include_non_images: bool) 
 /// subfolders in name order (depth first). Bounded by [`MAX_SUBFOLDER_DEPTH`] and
 /// [`MAX_SUBFOLDER_FILES`]; a folder reached twice (a symlink loop) is walked once, and `skip`
 /// (the output folder) is left out.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn list_files_tree(dir: &str, skip: &str, cmd: &str, include_non_images: bool) -> Result<Vec<BatchInput>> {
     use std::path::{Path, PathBuf};
     let canon = |p: &Path| std::fs::canonicalize(p).map_err(|error| EngineError::Other(format!("{}: {error}", p.display())));
@@ -148,7 +148,7 @@ pub(crate) fn list_files_tree(dir: &str, skip: &str, cmd: &str, include_non_imag
     Ok(out)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn list_files_tree(dir: &str, _skip: &str, _cmd: &str, _include_non_images: bool) -> Result<Vec<BatchInput>> {
     Err(EngineError::Other(format!("cannot list {dir}: no file system on the web")))
 }
@@ -465,7 +465,7 @@ struct PublishedOutput {
 }
 
 /// Claim a destination atomically so another process creating it during export cannot lose its file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn save_unique_output(out: &str, bytes: &[u8]) -> Result<PublishedOutput> {
     use std::{fs, io::ErrorKind, path::Path};
 
@@ -495,7 +495,7 @@ fn save_unique_output(out: &str, bytes: &[u8]) -> Result<PublishedOutput> {
     Err(EngineError::Other(format!("{out}: no free output name through suffix _100000")))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn save_unique_output(out: &str, _bytes: &[u8]) -> Result<PublishedOutput> {
     Err(EngineError::Other(format!("cannot write {out}: no file system on the web")))
 }
@@ -593,14 +593,14 @@ fn validate_error_log(policy: &BatchPolicy, inputs: impl IntoIterator<Item = Str
 
 /// A flat Batch result must not replace another input before it is opened. Compare resolved
 /// identities once for the whole plan, so aliases and large folder batches stay safe and linear.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn validate_flat_outputs(outputs: &[(String, String)]) -> Result<()> {
     validate_written_outputs(outputs, &|_| true)
 }
 
 /// [`validate_flat_outputs`] for the outputs at the indices `written` accepts: every input stays a
 /// source, but an input that fails before it is opened writes nothing to its name.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn validate_written_outputs(outputs: &[(String, String)], written: &dyn Fn(usize) -> bool) -> Result<()> {
     let sources: std::collections::HashMap<_, _> =
         outputs.iter().enumerate().filter_map(|(index, (input, _))| std::fs::canonicalize(input).ok().map(|identity| (identity, index))).collect();
@@ -764,7 +764,7 @@ pub struct OutputClaims(pub(super) std::collections::HashMap<String, String>);
 
 impl OutputClaims {
     fn key(out: &str) -> String {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(identity) = super::paths::destination_identity(std::path::Path::new(out)) {
             return identity.to_string_lossy().to_lowercase();
         }
@@ -1031,7 +1031,7 @@ pub(super) fn batch(s: &mut Session, p: &Value) -> Result<Value> {
     let check_duplicates = recorded_output_guard(p);
     // A folder input the opener will refuse fails before its action starts, so it takes no serial.
     let counts = |input: &BatchInput| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if check_folder_format && !super::paths::openable_name(&input.path) {
             return false;
         }
@@ -1067,7 +1067,7 @@ pub(super) fn batch(s: &mut Session, p: &Value) -> Result<Value> {
                 .collect(),
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     validate_written_outputs(&outputs, &|index| inputs.get(index).is_none_or(counts))?;
     // Every input is protected; a refused input's name is never written, so the log may take it.
     let written = outputs.iter().zip(&inputs).filter(|(_, input)| counts(input)).map(|((_, path), _)| path.clone());
@@ -1087,11 +1087,11 @@ pub(super) fn batch(s: &mut Session, p: &Value) -> Result<Value> {
             let read_only_source = std::cell::Cell::new(false);
             let prepare = |scratch: &mut Session, path: &str| -> Result<()> {
                 read_only_source.set(false);
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 if check_folder_format && !super::paths::openable_name(path) {
                     return Err(EngineError::Other(format!("unsupported Batch folder input: {path}")));
                 }
-                #[cfg(target_arch = "wasm32")]
+                #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                 let _ = check_folder_format;
                 if quiet_profiles || quiet_raw {
                     scratch.prefs = prefs.clone();
@@ -1337,7 +1337,7 @@ fn batch_open_documents(
         })
     };
     // As for a folder: no result may replace another open document's file.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(paths) = &planned {
         let plan: Vec<(String, String)> = originals.iter().map(|(_, _, path)| path.clone()).zip(paths.iter().cloned()).collect();
         validate_flat_outputs(&plan)?;

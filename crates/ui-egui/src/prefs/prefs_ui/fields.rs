@@ -177,13 +177,13 @@ pub(super) fn rules(ctx: &egui::Context) -> Vec<SettingRule> {
     }
     // The web build has no Agents page (`custom_rows::AGENTS_PAGE`): it shows the settings PhotoCraft had before the
     // ArtCraft Launcher's switch.
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         for key in ["connectAgents", "readRoot", "writeRoot", "whenAppClosed"] {
             tweak(&mut rules, &format!("integrations.{key}"), |r| r.hidden());
         }
     }
     // The browser presents frames itself: Low-Latency Drawing does nothing there.
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         tweak(&mut rules, "performance.lowLatencyDrawing", |r| r.hidden());
     }
     tweak(&mut rules, "tools.eraseWithBrushTipOnStylusEraser", |r| {
@@ -223,7 +223,7 @@ pub(super) fn rules(ctx: &egui::Context) -> Vec<SettingRule> {
     }
     // The web build picks its backends from the page's query string and never reads the backend preference, so it has no
     // Graphics block to show.
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         tweak(&mut rules, "performance.gpuBackend", |r| r.hidden());
     }
     tweak(&mut rules, "rawDefaults.writeXmpSidecars", |r| r.custom_rows());
@@ -356,7 +356,7 @@ fn spelled(id: &str) -> String {
 pub(super) fn read_at_launch(path: &str) -> bool {
     match path {
         // Only Windows and Linux draw their own title bar.
-        "interface.systemTitleBar" => cfg!(all(not(target_arch = "wasm32"), not(target_os = "macos"))),
+        "interface.systemTitleBar" => cfg!(all(not(all(target_arch = "wasm32", target_os = "unknown")), not(target_os = "macos"))),
         // The WinTab context is opened once, when the window starts.
         "tools.tabletInput" => cfg!(target_os = "windows"),
         _ => false,

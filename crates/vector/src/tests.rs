@@ -685,7 +685,7 @@ fn coverage_interrupt_preserves_geometry_and_stops_during_render() {
 
 /// Native targets render a large rect in parallel strips; cancellation inside one strip stops
 /// them all and discards the partial coverage.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn coverage_interrupt_stops_parallel_strips() {
     use std::sync::atomic::{AtomicBool, Ordering};

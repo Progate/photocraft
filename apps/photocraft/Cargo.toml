@@ -43,7 +43,7 @@ chrono = { workspace = true }
 clap = { workspace = true }
 thiserror = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 tempfile = "=3.27.0"
 craft-xml = { workspace = true }
 craft-update = { workspace = true }

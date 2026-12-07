@@ -325,7 +325,7 @@ const MAX_FOLDER_LUT_BYTES: u64 = 64 << 20;
 /// missing or unreadable folder lists nothing; hidden files, subfolders and files too large to be
 /// a LUT are skipped. A symlink to a LUT file is listed, as a studio's shared library often is.
 /// Contents are only parsed when one is picked, which reports a malformed file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn folder_luts(dir: &str) -> Vec<(String, String)> {
     let dir = dir.trim();
     let Some(entries) = (!dir.is_empty()).then(|| std::fs::read_dir(dir).ok()).flatten() else { return Vec::new() };
@@ -348,16 +348,16 @@ pub fn folder_luts(dir: &str) -> Vec<(String, String)> {
 }
 
 /// No file system on the web: a LUT folder lists nothing there.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn folder_luts(_: &str) -> Vec<(String, String)> {
     Vec::new()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_file(path: &str) -> Option<Vec<u8>> {
     crate::allocation::read_file_within(path, MAX_FOLDER_LUT_BYTES).ok()
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_file(_: &str) -> Option<Vec<u8>> {
     None
 }

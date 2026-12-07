@@ -124,7 +124,7 @@ pub fn scratch_capacity() -> Option<u64> {
             return None;
         }
     }
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     photocraft_raster::spill::scratch_capacity()
@@ -282,7 +282,7 @@ enum Platform {
 
 /// The platform policy selected for this build: Web on wasm32, Native everywhere else.
 fn active_platform() -> Platform {
-    if cfg!(target_arch = "wasm32") { Platform::Web } else { Platform::Native }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Platform::Web } else { Platform::Native }
 }
 
 /// Aggregate address-space bound for native admission (not a per-buffer allocation bound).
@@ -742,7 +742,7 @@ mod tests {
 
     #[test]
     fn pure_policy_adheres_to_approved_thresholds() {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return; // the web policy has its own tests
         }
         if native_platform_cap() < 24 << 30 {
@@ -806,7 +806,7 @@ mod tests {
 
     #[test]
     fn zero_available_ram_is_not_unknown() {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return;
         }
         let snap_zero = MemorySnapshot { available_ram: Some(0), swap_free: None, commit_headroom: None };
@@ -883,7 +883,7 @@ mod tests {
 
     #[test]
     fn unknown_memory_with_known_commit_headroom_stays_conservative() {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return;
         }
         let gb = 1u64 << 30;
@@ -991,7 +991,7 @@ mod tests {
 
     #[test]
     fn arithmetic_overflow_safety() {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return;
         }
         let snap_huge = MemorySnapshot { available_ram: Some(u64::MAX), swap_free: Some(u64::MAX), commit_headroom: Some(u64::MAX) };
@@ -1021,7 +1021,7 @@ mod tests {
 
     #[test]
     fn central_admission_evaluation_enforces_bounds() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let gb = 1u64 << 30;
@@ -1057,7 +1057,7 @@ mod tests {
     /// everything else against RAM alone.
     #[test]
     fn spilling_scratch_admits_tile_pixels_beyond_ram() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let gb = 1u64 << 30;
@@ -1094,7 +1094,7 @@ mod tests {
     /// Spilling off or paused, or the web: the RAM-only policy, unchanged.
     #[test]
     fn without_spilling_scratch_the_ram_policy_is_unchanged() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let gb = 1u64 << 30;
@@ -1179,7 +1179,7 @@ mod tests {
 
     #[test]
     fn low_ram_boundaries_keep_room_for_small_files() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         // (free RAM, soft limit, hard limit)
@@ -1209,7 +1209,7 @@ mod tests {
 
     #[test]
     fn low_commit_boundaries_keep_room_for_small_files() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         // (commit headroom, soft limit, hard limit) with plenty of RAM, then with RAM unknown.
@@ -1236,7 +1236,7 @@ mod tests {
 
     #[test]
     fn budgets_grow_with_free_memory_and_leave_the_reserve() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         for by_commit in [false, true] {
@@ -1258,7 +1258,7 @@ mod tests {
 
     #[test]
     fn a_small_file_opens_on_a_machine_with_little_free_memory() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let b = native_budget(Some(900 * MIB), None);
@@ -1276,7 +1276,7 @@ mod tests {
 
     #[test]
     fn refusals_report_free_memory_only_when_measured_memory_set_the_limit() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let snap = |ram, commit| MemorySnapshot { available_ram: ram, swap_free: None, commit_headroom: commit };
@@ -1321,7 +1321,7 @@ mod tests {
 
     #[test]
     fn scratch_credit_adds_to_the_low_memory_limits() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let snap = |ram, commit| MemorySnapshot { available_ram: ram, swap_free: None, commit_headroom: commit };

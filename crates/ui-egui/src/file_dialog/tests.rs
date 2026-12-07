@@ -1154,7 +1154,7 @@ fn save_as_openraster_of_what_it_cannot_hold_is_a_copy() {
     assert_eq!(written.borrow().len(), 1);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn render_video_menu_asks_for_directory_and_writes_frames_only_after_confirmation() {
     let (mut app, files, _) = app();

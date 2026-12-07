@@ -601,7 +601,7 @@ pub use customize::MENU_COLORS;
 #[cfg(test)]
 pub(crate) use files::write_files_atomically;
 pub use saved::{LEGACY_PREFS_FILE, SavedPrefs, SavedPrefsExt, parse_legacy_prefs, parse_legacy_slots, parse_prefs_json, reset_value};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use saved::{read_saved, settle_loaded, store_options};
 pub use shortcuts::{
     ALTERNATE_SHORTCUTS, BindKind, LEGACY_CHANNEL_SHORTCUTS, LEGACY_UNDO_SHORTCUTS, MAX_ALTERNATES, MIXER_BRUSH_COMMANDS, PLAY_SHORTCUT_PREFIX, ShortcutSet,
@@ -858,7 +858,7 @@ impl Performance {
     /// [`Performance::memory_usage_mb`] as the build can honour it: capped on the web, where the
     /// stored preference (a saved 8192 still loads) is larger than the module's address space.
     pub fn effective_memory_usage_mb(&self) -> u32 {
-        honoured_memory_usage_mb(self.memory_usage_mb, cfg!(target_arch = "wasm32"))
+        honoured_memory_usage_mb(self.memory_usage_mb, cfg!(all(target_arch = "wasm32", target_os = "unknown")))
     }
 
     /// Pixel memory a document and its History may hold (Memory Usage), in bytes: beyond it
@@ -1763,7 +1763,7 @@ pub fn merge_tool_colors(base: &Value, ours: &Value, theirs: &Value) -> Value {
 }
 
 /// Record recency when picks change, without making settings serialization depend on the clock.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn stamp_tool_color_picks(value: &mut Value, previous: &Value) {
     tool_colors::stamp_picks(value, previous);
 }

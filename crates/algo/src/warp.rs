@@ -909,12 +909,12 @@ fn triangles(
         }
         one.take_tiles(*t).pop()
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let done: Vec<(TileCoord, Arc<Tile>)> = {
         use rayon::prelude::*;
         tiles.par_iter().zip(bins.par_iter()).filter_map(work).collect()
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let done: Vec<(TileCoord, Arc<Tile>)> = tiles.iter().zip(bins.iter()).filter_map(work).collect();
     if ctl.cancelled() {
         return out;
@@ -1349,7 +1349,7 @@ mod tests {
     ///
     /// A stall is one warp that never ends, so the time limit is per warp: it does not depend on
     /// how many warps run or how loaded the machine is.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_fold_never_stalls_the_thread_pool() {
         const WARPS: usize = 12;

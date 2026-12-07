@@ -296,14 +296,14 @@ pub fn tick(app: &mut PhotocraftApp, ctx: &egui::Context) {
         repaint.request_repaint();
     };
     // No threads (the browser): the reduced copy is small enough to carve inline.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let spawned = std::thread::Builder::new().name("content-aware-scale-preview".into()).spawn(compute);
         if spawned.is_err() {
             return;
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     compute();
     live.running = Some(Running { key: want, rx, job, started_ms: now });
     ctx.request_repaint();

@@ -1,4 +1,4 @@
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::PARALLEL_MIN_PIXELS;
 use super::open::raw_stage;
 use craft::imaging::raw::RawDevelopSettings as CameraRaw;
@@ -98,12 +98,12 @@ impl ProxyJob {
                 }
             };
             // Each pixel is independent, so bands of the proxy blend in parallel (#211, P36).
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 use rayon::prelude::*;
                 px.par_iter_mut().zip(proxy.par_iter().zip(mask.par_iter())).with_min_len(PARALLEL_MIN_PIXELS).for_each(blend);
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             px.iter_mut().zip(proxy.iter().zip(mask.iter())).for_each(blend);
         }
         let histogram_start = crate::gpu_canvas::now_ms();

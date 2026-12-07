@@ -6,7 +6,7 @@ use photocraft_engine::color_cmds::ColorExt;
 use photocraft_engine::presets::PresetsExt;
 use std::path::PathBuf;
 use std::sync::Arc;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::Mutex;
 
 use craft::behavior::PixelSize;
@@ -295,7 +295,7 @@ fn open_sized(app: &mut PhotocraftApp, stem: String, title: Option<String>, sour
         .presets(preset_library(app))
         .remember(REMEMBER)
         // The browser build's file dialog answers no folder, so Scale All exports one size at a time there.
-        .folder_export(!cfg!(target_arch = "wasm32"));
+        .folder_export(!cfg!(all(target_arch = "wasm32", target_os = "unknown")));
     if let Some(title) = title {
         dialog = dialog.title(title);
     }
@@ -403,9 +403,9 @@ pub fn quick_export_selected_layers_png(app: &mut PhotocraftApp) -> Result<Value
         });
     }
     let names = layer_file_names(&docs, "png");
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     return write_quick_pngs(app, &docs, names, false);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     app.pick_export_folder(move |app, dir| {
         let dir = std::path::Path::new(&dir);
         // When a file already exists, a numbered alternative must also leave every other
@@ -499,9 +499,9 @@ fn batch_paths(path: &str, docs: &[Document]) -> Vec<String> {
             let numbered = format!("{stem}-{}-{}", i + 1, export_name(&doc.name));
             // The first file's overwrite is handled by the Save dialog; never overwrite sibling
             // files silently on desktop. Downloads on the web are named by the browser.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let candidate = unused_export_path(parent, &numbered, ext, |_| false);
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let candidate = parent.join(format!("{numbered}.{ext}"));
             candidate.to_string_lossy().into_owned()
         })
@@ -509,7 +509,7 @@ fn batch_paths(path: &str, docs: &[Document]) -> Vec<String> {
 }
 
 /// Keep existing entries, including links (even dangling ones), when choosing an output path.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn unused_export_path(dir: &std::path::Path, stem: &str, ext: &str, reserved: impl Fn(&str) -> bool) -> std::path::PathBuf {
     let candidate = dir.join(generated_export_name(stem, ext, None));
     if candidate.symlink_metadata().is_err() {
@@ -735,7 +735,7 @@ fn preview_sync(app: &PhotocraftApp, doc: &Document, f: &Map<String, Value>, sou
     Ok(preview_pixels(&proxy, estimate(app, doc, &proxy, f)))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone)]
 struct PendingPreview {
     key: egui::Id,
@@ -743,14 +743,14 @@ struct PendingPreview {
     result: Arc<Mutex<Option<Result<PreviewPixels, String>>>>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn background_preview_needed(doc: &Document) -> bool {
     doc.walk().len() > 32 || doc.size.area() > 16_000_000
 }
 
 /// Native app: keep the UI responsive while a many-layer document is reduced and encoded.
 /// A single pending job per document also avoids starting a worker for every slider tick.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn poll_or_start_preview(
     ctx: &egui::Context,
     key: egui::Id,
@@ -794,7 +794,7 @@ fn poll_or_start_preview(
 }
 
 /// The native exporter uses this same IO encoder. Keep the entire estimate off the UI thread.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn estimate_native(doc: &Document, proxy: &Document, f: &Map<String, Value>) -> Option<u64> {
     let bytes = photocraft_io::export(proxy, &format!("estimate.{}", s_fmt(f)), &settings(f).io_options()).ok()?.bytes;
     Some(scaled_estimate(bytes.len(), doc, proxy, f))
@@ -803,12 +803,12 @@ fn estimate_native(doc: &Document, proxy: &Document, f: &Map<String, Value>) -> 
 /// Exports up to this many pixels get an exact size: the full image encoded as Export will
 /// write it, as Photoshop's Export As reports (#6595). Larger ones keep the proxy estimate, which
 /// reads low for detailed images (a downscaled proxy compresses better).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const EXACT_ESTIMATE_PX: f64 = 40_000_000.0;
 
 /// The exported file's size in bytes, from encoding the full export, or `None` when it is too
 /// large to encode for an estimate or can't be encoded.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn exact_estimate(doc: &Document, f: &Map<String, Value>, source_profile: &Profile) -> Option<u64> {
     // The size `export_document` will make: exact pixels only in pixel mode, else the scale.
     let (w, h) = export_pixels(f64::from(doc.size.width), f64::from(doc.size.height), f, None).ok()?;
@@ -823,7 +823,7 @@ fn exact_estimate(doc: &Document, f: &Map<String, Value>, source_profile: &Profi
 
 /// The exact size for `signature`, worked out off the UI thread: `None` until it is ready (the
 /// proxy estimate shows meanwhile), then `Some(None)` when there is no exact size.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn poll_or_start_exact_estimate(
     ctx: &egui::Context,
     key: egui::Id,
@@ -1020,13 +1020,13 @@ fn answer_preview(app: &mut PhotocraftApp, ctx: &egui::Context, open: &mut Expor
     let Some(mut work) = open.work.take() else { return };
     let mut give = None;
     if work.answered.is_none() {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let result = if background_preview_needed(&work.doc) {
             poll_or_start_preview(ctx, work.key, &work.signature, work.doc.clone(), &work.settings, work.profile.clone())
         } else {
             Some(sync_preview(app, &work))
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let result = Some(sync_preview(app, &work));
         if let Some(result) = result {
             let preview = preview_of(ctx, open, &work, result);
@@ -1036,7 +1036,7 @@ fn answer_preview(app: &mut PhotocraftApp, ctx: &egui::Context, open: &mut Expor
     }
     let mut done = false;
     if let Some(answered) = &work.answered {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         match poll_or_start_exact_estimate(ctx, work.key, &work.signature, work.doc.clone(), &work.settings, work.profile.clone()) {
             Some(Some(bytes)) => {
                 give = Some(answered.clone().estimate(SizeEstimate::Exact(bytes)));
@@ -1045,7 +1045,7 @@ fn answer_preview(app: &mut PhotocraftApp, ctx: &egui::Context, open: &mut Expor
             Some(None) => done = true,
             None => {}
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = answered;
             done = true;
@@ -1178,7 +1178,7 @@ fn export_sizes(app: &mut PhotocraftApp, f: &Map<String, Value>, rows: &[ScaleRo
     let stem = stem_of(&doc.name);
     let stem = export_name(&if f.contains_key("__layer") { layer_export_name(&stem) } else { stem });
     let names = batch_file_names(&stem, &s_fmt(f), rows)?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     for name in &names {
         let path = std::path::Path::new(dir).join(name);
         if let Ok(meta) = path.symlink_metadata() {
@@ -1196,7 +1196,7 @@ fn export_sizes(app: &mut PhotocraftApp, f: &Map<String, Value>, rows: &[ScaleRo
     for (row, name) in rows.iter().zip(&names) {
         let path = std::path::Path::new(dir).join(name).to_string_lossy().into_owned();
         // A file can appear after the batch check, including while we encode it.
-        exported.push(write_export_file(app, &doc, &scaled_fields(f, row.size.factor()), &path, &source_profile, !cfg!(target_arch = "wasm32"))?);
+        exported.push(write_export_file(app, &doc, &scaled_fields(f, row.size.factor()), &path, &source_profile, !cfg!(all(target_arch = "wasm32", target_os = "unknown")))?);
     }
     let template = "Exported {n} files";
     app.ui.status = crate::i18n::fmt(tl!(template), &[("n", &exported.len().to_string())]);
@@ -1267,7 +1267,7 @@ fn export_layers(app: &mut PhotocraftApp, f: &Map<String, Value>, ids: &[LayerId
     }
     let docs = exportable_layers(&st.doc, ids)?;
     let settings = settings(f);
-    let folder = docs.len() > 1 && !cfg!(target_arch = "wasm32");
+    let folder = docs.len() > 1 && !cfg!(all(target_arch = "wasm32", target_os = "unknown"));
     let paths: Vec<String> = if folder {
         layer_file_names(&docs, &s_fmt(f)).into_iter().map(|name| std::path::Path::new(path).join(name).to_string_lossy().into_owned()).collect()
     } else {
@@ -1351,11 +1351,11 @@ fn layer_file_names(docs: &[Document], ext: &str) -> Vec<String> {
 /// Existing files are replaced without a prompt, but a link where a file goes is removed first,
 /// so the write lands there and is never redirected (the writer follows links).
 fn replace_link(path: &std::path::Path) -> Result<(), String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
         std::fs::remove_file(path).map_err(|e| format!("{}: {e}", path.display()))?;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = path;
     Ok(())
 }
@@ -1364,7 +1364,7 @@ fn replace_link(path: &std::path::Path) -> Result<(), String> {
 /// from File › Export › Export Preferences (engine `file.export.quickExport`). On the web (no
 /// file system) it falls back to a PNG download through the export service.
 pub fn quick_export_png(app: &mut PhotocraftApp) -> Result<Value, String> {
-    if !cfg!(target_arch = "wasm32") {
+    if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         let prefs = app.session.prefs().export.clone();
         let fmt = serde_json::to_value(prefs.quick_export_format).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_else(|| "png".into());
         let same = serde_json::to_value(prefs.quick_export_location).ok().is_some_and(|v| v == "sameFolder");

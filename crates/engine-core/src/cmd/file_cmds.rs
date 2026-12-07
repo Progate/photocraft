@@ -36,7 +36,7 @@ use batch_run::batch;
 pub(crate) use batch_run::check_batch_depth;
 pub use batch_run::same_format as batch_same_format;
 use batch_run::same_format;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use batch_run::validate_flat_outputs;
 pub use batch_run::{BatchInput, OutputClaims, encode_batch_error_log, list_images_tree};
 #[cfg(test)]
@@ -88,7 +88,7 @@ fn has_doc(s: &Session) -> std::result::Result<(), String> {
 
 /// The file system is reachable (not on the web).
 pub(crate) fn native(_: &Session) -> std::result::Result<(), String> {
-    if cfg!(target_arch = "wasm32") { Err("not available on the web (no file system)".into()) } else { Ok(()) }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Err("not available on the web (no file system)".into()) } else { Ok(()) }
 }
 
 fn always(_: &Session) -> std::result::Result<(), String> {
@@ -612,14 +612,14 @@ mod aces_exr_tests {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "file_cmds/layers_to_files_icc_tests.rs"]
 mod layers_to_files_icc_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "file_cmds/load_stack_order_tests.rs"]
 mod load_stack_order_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "file_cmds/load_stack_depth_tests.rs"]
 mod load_stack_depth_tests;

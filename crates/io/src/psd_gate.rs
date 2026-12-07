@@ -13,7 +13,7 @@ use std::cell::Cell;
 use std::marker::PhantomData;
 use std::sync::{Condvar, Mutex, OnceLock};
 use std::thread::ThreadId;
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 use std::time::Duration;
 
 use crate::IoError;
@@ -114,13 +114,13 @@ pub(crate) fn acquire_decode_admission(ctl: &photocraft_raster::Interrupt) -> Re
         return Ok(AdmissionGuard { _marker: PhantomData });
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if state.active {
         // Stateless wasm is single-threaded: contention cannot be resolved by waiting on Condvar.
         return Err(IoError::Unsupported("concurrent PSD decoding is not supported on wasm".into()));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     while state.active {
         ctl.check().map_err(|_| IoError::Cancelled)?;
         let (next_state, _) = _cvar.wait_timeout(state, Duration::from_millis(50)).unwrap_or_else(std::sync::PoisonError::into_inner);

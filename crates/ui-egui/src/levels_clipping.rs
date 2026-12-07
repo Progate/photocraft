@@ -150,12 +150,12 @@ pub fn scan(surface: &Surface, selection: Option<&Surface>, rect: Rect, factor: 
         }
     };
     if size[0] > 0 {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             use rayon::prelude::*;
             blocks.par_chunks_mut(size[0]).enumerate().for_each(|(by, out)| row(by, out));
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         for (by, out) in blocks.chunks_mut(size[0]).enumerate() {
             row(by, out);
         }
@@ -194,12 +194,12 @@ pub fn image(stats: &Stats, thresholds: &Thresholds, end: LevelsClip) -> Vec<Col
         }
         palette[mask]
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         stats.blocks.par_iter().map(block).collect()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         stats.blocks.iter().map(block).collect()
     }

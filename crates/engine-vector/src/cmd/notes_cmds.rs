@@ -28,19 +28,19 @@ pub const DEFAULT_NOTE_COLOR: [f32; 3] = [1.0, 1.0, 131.0 / 255.0];
 /// The PDF date (`D:YYYYMMDDHHMMSS+HH'mm'`) Photoshop stores in a note: local time with its
 /// offset from UTC (#11795), through chrono. Empty without a clock (the web build).
 fn pdf_date() -> String {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let now = chrono::Local::now();
         pdf_date_at(&now.with_timezone(now.offset()))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         String::new()
     }
 }
 
 /// [`pdf_date`] for the moment `at`: its own wall-clock time and UTC offset.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) fn pdf_date_at<Tz: chrono::TimeZone>(at: &chrono::DateTime<Tz>) -> String
 where
     Tz::Offset: std::fmt::Display,
@@ -171,11 +171,11 @@ fn list(s: &mut Session, _p: &Value) -> Result<Value> {
     Ok(list_json(&s.active().ok_or(EngineError::NoDocument)?.doc))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read(path: &str) -> Result<Vec<u8>> {
     std::fs::read(path).map_err(|e| EngineError::Other(format!("{path}: {e}")))
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read(path: &str) -> Result<Vec<u8>> {
     Err(EngineError::Other(format!("cannot read {path}: no file system on the web")))
 }
@@ -378,7 +378,7 @@ mod tests {
         assert!(s.execute("file.import.notes", json!({"path": "/nonexistent/x.psd"})).is_err());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn import_notes_from_pcraft_and_psd() {
         let dir = std::env::temp_dir().join(format!("pc-notes-{}", std::process::id()));

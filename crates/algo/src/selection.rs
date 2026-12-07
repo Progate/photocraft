@@ -299,12 +299,12 @@ pub fn rgba8_image(s: &Surface, area: Rect) -> Vec<[u8; 4]> {
         let y0 = area.y0 + (bi * band) as i32;
         s.read_rgba8_into(Rect::new(area.x0, y0, area.x1, y0 + (chunk.len() / w) as i32), chunk);
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         img.par_chunks_mut(w * band).enumerate().for_each(|(bi, c)| read(bi, c));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     img.chunks_mut(w * band).enumerate().for_each(|(bi, c)| read(bi, c));
     img
 }
@@ -347,12 +347,12 @@ pub fn float_rgb_levels_image(s: &Surface, area: Rect) -> Vec<[i32; 4]> {
             *d = float_rgb_levels_pixel(p);
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         img.par_chunks_mut(w * band).enumerate().for_each(|(bi, c)| read(bi, c));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     img.chunks_mut(w * band).enumerate().for_each(|(bi, c)| read(bi, c));
     img
 }
@@ -393,12 +393,12 @@ pub fn stored_levels_planes(s: &Surface, area: Rect) -> Vec<u8> {
             *d = q(v);
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         data.par_chunks_mut(w * band * ch).enumerate().for_each(|(bi, c)| read(bi, c));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     data.chunks_mut(w * band * ch).enumerate().for_each(|(bi, c)| read(bi, c));
     data
 }
@@ -440,12 +440,12 @@ pub fn cmyk8_naive_rgba_image(s: &Surface, area: Rect) -> Vec<[u8; 4]> {
             *dst = [r, g, b, a];
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         img.par_chunks_mut(w * band).enumerate().for_each(|(bi, c)| read(bi, c));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     img.chunks_mut(w * band).enumerate().for_each(|(bi, c)| read(bi, c));
     img
 }
@@ -831,12 +831,12 @@ fn region_levels_by_rule(
             }
             span
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let spans: Vec<Option<(usize, usize)>> = {
             use rayon::prelude::*;
             marks.par_chunks_mut(w).enumerate().map(|(y, row)| scan(y, row)).collect()
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let spans: Vec<Option<(usize, usize)>> = marks.chunks_mut(w).enumerate().map(|(y, row)| scan(y, row)).collect();
         for (y, sp) in spans.iter().enumerate() {
             if let Some((a, b)) = sp {
@@ -868,12 +868,12 @@ fn region_levels_by_rule(
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         mask.par_chunks_mut(bw).enumerate().for_each(|(yy, row)| fill_row(yy, row));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     mask.chunks_mut(bw).enumerate().for_each(|(yy, row)| fill_row(yy, row));
     let bbox = Rect::new(area.x0 + x0 as i32, area.y0 + y0 as i32, area.x0 + x1 as i32, area.y0 + y1 as i32);
     Some(Region { bbox, mask })
@@ -1033,12 +1033,12 @@ fn wand_fill<const CH: usize>(px: &WandPixels, seed: (i32, i32), how: &WandMatch
             }
             span
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let spans: Vec<Option<(usize, usize)>> = {
             use rayon::prelude::*;
             marks.par_chunks_mut(w).enumerate().map(|(y, row)| scan(y, row)).collect()
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let spans: Vec<Option<(usize, usize)>> = marks.chunks_mut(w).enumerate().map(|(y, row)| scan(y, row)).collect();
         for (y, sp) in spans.iter().enumerate() {
             if let Some((a, b)) = sp {
@@ -1073,12 +1073,12 @@ fn wand_fill<const CH: usize>(px: &WandPixels, seed: (i32, i32), how: &WandMatch
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         mask.par_chunks_mut(bw).enumerate().for_each(|(yy, row)| fill_row(yy, row));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     mask.chunks_mut(bw).enumerate().for_each(|(yy, row)| fill_row(yy, row));
     let bbox = Rect::new(px.area.x0 + x0 as i32, px.area.y0 + y0 as i32, px.area.x0 + x1 as i32, px.area.y0 + y1 as i32);
     Some(Region { bbox, mask })

@@ -249,14 +249,14 @@ fn worker_preview_matches_the_synchronous_render_and_ends_on_the_latest_settings
 
 /// An old job held after its real cancellation check. Drop always releases it and drains its queue, including on
 /// an assertion failure; all waits have bounds. This never substitutes for the production menu or develop job.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct HeldPreview {
     ctx: egui::Context,
     release: Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>,
     timed_out: Arc<std::sync::atomic::AtomicBool>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl HeldPreview {
     fn release_and_finish(&self) -> bool {
         let (released, wake) = &*self.release;
@@ -266,14 +266,14 @@ impl HeldPreview {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for HeldPreview {
     fn drop(&mut self) {
         let _ = self.release_and_finish();
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn hold_old_preview(app: &PhotocraftApp) -> (HeldPreview, std::sync::mpsc::Receiver<u64>) {
     let release = Arc::new((std::sync::Mutex::new(false), std::sync::Condvar::new()));
     let timed_out = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -296,7 +296,7 @@ fn hold_old_preview(app: &PhotocraftApp) -> (HeldPreview, std::sync::mpsc::Recei
 }
 
 /// Observe only the newer publication: `settle` deliberately waits for the older held job too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn wait_for_newer_preview(app: &mut PhotocraftApp, order: u64) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     loop {
@@ -317,7 +317,7 @@ fn wait_for_newer_preview(app: &mut PhotocraftApp, order: u64) {
 /// settings.
 #[test]
 fn a_stale_worker_never_replaces_a_newer_synchronous_render() {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (mut app, ctx) = worker_app();
         let (held, arrived) = hold_old_preview(&app);
@@ -350,7 +350,7 @@ fn a_stale_worker_never_replaces_a_newer_synchronous_render() {
         );
         assert_eq!(landed["histogram"], single_develop_histogram(json!({"exposure": -1.0})), "the frame shown is the one for the latest settings");
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let (mut app, ctx) = worker_app();
         menu(&mut app, &ctx, "filter.cameraRaw", &json!({"ui": {"set": {"highlights": -80}}})).unwrap().unwrap();

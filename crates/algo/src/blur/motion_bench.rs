@@ -1,5 +1,5 @@
 //! Opt-in release comparisons against the Motion Blur row kernel merged in upstream PR #902.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use super::*;
 use photocraft_color::{ColorMode, PixelFormat, SampleType};

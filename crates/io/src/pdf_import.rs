@@ -13,24 +13,24 @@
 //! filled-in form fields are rendered; comments are not hidden.
 
 use crate::{ImportOptions, ImportResult, IoError};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft_pdf::interpret::InterpreterSettings;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft_pdf::raster::{self, RenderCache};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use photocraft_color::{ColorMode, PixelFormat, SampleType};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use photocraft_doc::{Artboard, Document, Group, Layer, LayerContent};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use photocraft_geom::{Rect, Size};
 use photocraft_raster::Interrupt;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use photocraft_raster::Surface;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::Arc;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::atomic::{AtomicBool, Ordering};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::Duration;
 
 /// `%PDF-` magic. `.ai` files that start with it are PDFs and render through this importer.
@@ -40,13 +40,13 @@ pub fn is_pdf(bytes: &[u8]) -> bool {
 }
 
 /// PDF import is not available in the web build.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn import(_name: &str, _bytes: &[u8], _opts: &ImportOptions, _ctl: &Interrupt) -> Result<ImportResult, IoError> {
     Err(IoError::Unsupported("PDF import needs the desktop build".into()))
 }
 
 /// Renders the selected PDF pages and opens each as one artboard.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn import(name: &str, bytes: &[u8], opts: &ImportOptions, ctl: &Interrupt) -> Result<ImportResult, IoError> {
     /// The most pages one import renders.
     const MAX_PAGES: usize = 16;
@@ -244,7 +244,7 @@ pub fn import(name: &str, bytes: &[u8], opts: &ImportOptions, ctl: &Interrupt) -
 /// vector page (CAD, maps) can be stopped part-way through. `Interrupt` is a borrowed callback
 /// while the setting needs an owned flag, so a scoped watcher thread copies one into the other
 /// every few milliseconds until the render returns.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn render_page<'a>(
     page: &'a craft_pdf::syntax::page::Page<'a>,
     cache: &RenderCache<'a>,
@@ -276,7 +276,7 @@ fn render_page<'a>(
 }
 
 /// One page's raster width or height in pixels at `dpi`, at least one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn page_pixels(points: f64, dpi: f64) -> u32 {
     (points * dpi / 72.0).round().max(1.0) as u32
 }
@@ -285,7 +285,7 @@ fn page_pixels(points: f64, dpi: f64) -> u32 {
 /// pixel bounds and the whole strip inside `max_union_pixels`. Rendering at that DPI keeps each
 /// page's physical size unchanged; unreachable bounds report 1 DPI and the render call then fails
 /// with a clear message.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn effective_dpi(requested: f64, sizes: &[(f64, f64)], max_side: u64, max_page_pixels: u64, max_union_pixels: u64) -> f64 {
     let mut dpi = requested.clamp(1.0, 2400.0);
     loop {
@@ -313,7 +313,7 @@ fn effective_dpi(requested: f64, sizes: &[(f64, f64)], max_side: u64, max_page_p
 }
 
 /// Maps a craft-pdf open failure to the importer's error.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_error(error: craft_pdf::OpenError) -> IoError {
     use craft_pdf::OpenError;
     match error {
@@ -325,7 +325,7 @@ fn open_error(error: craft_pdf::OpenError) -> IoError {
 }
 
 /// Maps a craft-pdf render failure to the importer's error.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn render_error(page: usize, dpi: f64, error: raster::Error) -> IoError {
     use raster::Error;
     match error {
@@ -338,7 +338,7 @@ fn render_error(page: usize, dpi: f64, error: raster::Error) -> IoError {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use std::sync::atomic::AtomicUsize;
 

@@ -737,7 +737,7 @@ fn builder(
                 ("save".to_owned(), FooterButton::new(tl!("Save…").to_string(), DialogRole::Other).stays_open(true)),
             ]);
         }
-        if !cfg!(target_arch = "wasm32") && offers_profile_load(&key) {
+        if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && offers_profile_load(&key) {
             dialog = dialog.extra_buttons(vec![("load".to_owned(), FooterButton::new(tl!("Load…").to_string(), DialogRole::Other).stays_open(true))]);
         }
         dialog

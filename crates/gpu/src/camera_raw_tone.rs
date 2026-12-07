@@ -1082,7 +1082,7 @@ impl ToneFrame {
     }
 
     /// Forgets which copy Dehaze's texture holds (after a failed develop).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn forget_cells(&mut self) {
         if let Some(h) = self.haze.as_mut() {
             h.cells_key = None;

@@ -59,7 +59,7 @@ impl PhotocraftApp {
 
     /// Follows the theme selection the suite's folder holds, shared with the other Craft apps, in
     /// place of the in-memory selection the app starts with. The desktop app calls it at startup.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn open_suite(&mut self, ctx: &egui::Context) {
         self.framework.open_suite(ctx);
     }

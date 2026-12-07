@@ -1235,9 +1235,9 @@ pub fn working_bytes(params: &FilterParams, area: Rect, bounds: Rect, channels: 
     if area.is_empty() {
         return 0;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let threads = rayon::current_num_threads().max(1) as u64;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let threads = 1u64;
     let tile = auto_tile(params, bounds).max(1) as u64;
     // Each worker holds one tile's windows at a time, so no more workers than tiles hold them
@@ -1364,7 +1364,7 @@ fn apply_tiled_with_impl(
     if matches!(params, FilterParams::Average) {
         return average::apply(surface, extent.map_or(area, |e| area.intersect(&e)), selection, ctl);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if prepare_fast_paths && let Some(result) = sharpen::fft::apply(surface, params, area, selection, extent, ctl) {
         return result;
     }
@@ -1530,9 +1530,9 @@ fn apply_tiled_with_impl(
     // Tiles are filtered in groups of about RESULT_BUDGET bytes (at least one per core) and each
     // group is written before the next starts, so a huge layer never holds all its results as
     // floats at once.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let threads = rayon::current_num_threads();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let threads = 1;
     let per_tile = (tile.max(1) as usize).pow(2) * fmt.channels() * std::mem::size_of::<f32>();
     let group = (RESULT_BUDGET / per_tile.max(1)).max(threads).max(1);
@@ -1540,12 +1540,12 @@ fn apply_tiled_with_impl(
         if ctl.cancelled() {
             return None;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let results: Vec<(Rect, TileData)> = {
             use rayon::prelude::*;
             chunk.par_iter().map(run).collect()
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let results: Vec<(Rect, TileData)> = chunk.iter().map(run).collect();
         if ctl.cancelled() {
             return None;
@@ -1626,12 +1626,12 @@ fn apply_box_blur(
                 photocraft_raster::scratch::give(std::mem::take(data));
             }
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             use rayon::prelude::*;
             columns.par_iter_mut().for_each(write);
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         columns.iter_mut().for_each(write);
         for (s, _) in columns {
             out.put_tiles(s.tiles().map(|(c, t)| (*c, t.clone())));

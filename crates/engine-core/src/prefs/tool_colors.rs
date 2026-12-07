@@ -11,7 +11,7 @@ pub(super) fn rgb_key(rgb: [f32; 3]) -> String {
     rgb.map(|v| format!("{:08x}", if v == 0.0 { 0 } else { v.to_bits() })).join("-")
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn stamp_picks(value: &mut Value, previous: &Value) {
     let old = previous.get("cmykPicks").and_then(Value::as_array);
     let ranks = previous.get("cmykPickOrder").and_then(Value::as_object);

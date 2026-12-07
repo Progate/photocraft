@@ -9,20 +9,20 @@ use super::{
     str_param,
 };
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "image_processor_empty_source_tests.rs"]
 mod image_processor_empty_source_tests;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "image_processor_formats_tests.rs"]
 mod image_processor_formats_tests;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "image_processor_tests.rs"]
 mod image_processor_tests;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "image_processor_unique_names_tests.rs"]
 mod image_processor_unique_names_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "load_stack_name_tests.rs"]
 mod load_stack_name_tests;
 

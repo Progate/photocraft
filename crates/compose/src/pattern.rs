@@ -18,10 +18,10 @@ use photocraft_doc::{ColorMode, Document, Pattern, PixelFormat, Rect, SampleType
 /// once per output tile. A ceiling, not an allocation: only the patterns a call paints with are
 /// converted. Past it a pattern is converted under one lock and shared while in use (see
 /// [`PreparedPatterns::get`]). The web build keeps a quarter of that.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const PREPARED_PATTERN_BYTES: usize = 1 << 30;
 /// See the desktop value above.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) const PREPARED_PATTERN_BYTES: usize = 256 << 20;
 const MAX_PREPARED_PATTERNS: usize = 64;
 /// Absolute cap on a single pattern's working copy on the uncached path: the document's own cap
@@ -137,7 +137,7 @@ impl<'a> PreparedPatterns<'a> {
                 }
                 if !self.over_budget.warned.swap(true, Ordering::Relaxed) {
                     // Written, not printed: a warning must never panic, even with no stderr.
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     {
                         use std::io::Write as _;
                         let _ = writeln!(

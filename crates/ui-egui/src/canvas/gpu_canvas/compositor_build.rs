@@ -14,7 +14,7 @@ pub(super) enum BuildState {
 pub(super) type Slot = Arc<Mutex<BuildState>>;
 pub(super) type Completion = Arc<Mutex<Option<Result<(), (String, bool)>>>>;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn start(device: &eframe::wgpu::Device, format: eframe::wgpu::TextureFormat, ctx: &egui::Context, slot: &Slot, completion: &Completion) {
     let mut state = slot.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if !matches!(*state, BuildState::NotStarted) {
@@ -48,7 +48,7 @@ pub(super) fn start(device: &eframe::wgpu::Device, format: eframe::wgpu::Texture
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn record_spawn_failure(state: &mut BuildState, completion: &Completion, error: &std::io::Error) {
     let message = format!("failed to spawn GPU compositor build thread: {error}");
     *state = BuildState::Failed(photocraft_gpu::Unsupported(message.clone()));
@@ -57,7 +57,7 @@ fn record_spawn_failure(state: &mut BuildState, completion: &Completion, error: 
 
 #[cfg(test)]
 mod tests {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn spawn_failure_is_reported_as_retryable() {
         let completion = super::Completion::default();

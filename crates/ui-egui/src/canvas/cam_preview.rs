@@ -76,7 +76,7 @@ impl Drop for CamPreview {
 /// `paint.contentAwareMove`'s params for what the pointer or the box has now; `None` without a
 /// move to preview.
 fn wanted(app: &mut PhotocraftApp) -> Option<Value> {
-    if app.ui.tool != Tool::ContentAwareMove || cfg!(target_arch = "wasm32") {
+    if app.ui.tool != Tool::ContentAwareMove || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     // A drag keeps the source and paints a copy (`drag_doc`). The filled result

@@ -19,7 +19,7 @@ use crate::PhotocraftApp;
 
 /// The built pass, shared by every Camera Raw dialog on the device (never built on the web).
 #[derive(Clone)]
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) struct Pass(Arc<Mutex<CameraRawDevelop>>);
 
 /// A device's pass: unset while it builds, `None` when the device can't run it.
@@ -29,7 +29,7 @@ impl Pass {
     /// Whether `adapter` may run the pass: not a software adapter (the CPU develop is faster
     /// there), one that renders `Rgba32Float`, and not on the web (no blocking readback yet).
     fn usable(adapter: &wgpu::Adapter) -> bool {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return false;
         }
         if adapter.get_info().device_type == wgpu::DeviceType::Cpu {
@@ -49,7 +49,7 @@ impl Pass {
             let _ = (slot.set(None), device);
             return;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (on, out) = (device.clone(), slot.clone());
             let spawned = std::thread::Builder::new().name("camera-raw-pipeline".into()).spawn(move || {
@@ -66,7 +66,7 @@ impl Pass {
     }
 
     /// The pass on `device`, whatever its adapter.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     pub(crate) fn build_on(device: &wgpu::Device) -> Option<Self> {
         match CameraRawDevelop::new(device) {
             Ok(pass) => Some(Pass(Arc::new(Mutex::new(pass)))),
@@ -111,7 +111,7 @@ pub(crate) struct ProxyPixels<'a> {
 
 /// One dialog's handle on the pass (cheap to clone into each proxy job).
 #[derive(Clone)]
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) struct CameraRawGpu {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -138,12 +138,12 @@ impl CameraRawGpu {
         if p.is_identity() || self.failed.load(Ordering::Relaxed) || !self.health.is_ok() {
             return None;
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (px, key, w, h, p, inputs, float);
             None
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let Some(Some(pass)) = self.pass.get() else { return None };
             let points = self.points(px, key, w, h, p, inputs);
@@ -164,7 +164,7 @@ impl CameraRawGpu {
 
     /// The image's black and white points for Whites and Blacks, measured on the CPU. With a
     /// spatial stage before them the GPU measures them after it instead (Detail comes after).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn points(&self, px: &[[f32; 4]], key: Option<u64>, w: usize, h: usize, p: &CameraRaw, inputs: &DevelopInputs) -> Option<(f32, f32)> {
         if (p.whites == 0.0 && p.blacks == 0.0) || photocraft_algo::camera_raw::spatial_tone(p) {
             return None;

@@ -83,7 +83,7 @@ fn unrecognized_and_mislabeled_files_show_the_exact_alert_without_opening_docume
     );
     assert!(no_dialogs(&interactive), "the caller owns presentation of a returned error");
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let mut app = app_with(Some(Picked::Contents(vec![("unknown.psdt".into(), b"ordinary text".to_vec())])));
         app.background_jobs = true;
@@ -224,7 +224,7 @@ fn automation_and_control_open_still_return_the_original_error() {
 }
 
 /// This path must remain absent: both the foreground and worker open really fail to read it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn missing_source(tag: &str, name: &str) -> (std::path::PathBuf, String, String) {
     let path = std::env::temp_dir().join(format!("photocraft-unreadable-{tag}-{}", std::process::id())).join(name);
     assert!(!path.exists());
@@ -235,7 +235,7 @@ fn missing_source(tag: &str, name: &str) -> (std::path::PathBuf, String, String)
 
 /// A native path plus tempting valid bytes: choosing bytes instead of reading the path would
 /// open a document and fail the original missing-file and raw-error assertions below.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn unreadable_native_drop(path: std::path::PathBuf) -> OsFile {
     let mut file = OsFile::default();
     file.name = display_name(&path.to_string_lossy());
@@ -245,7 +245,7 @@ fn unreadable_native_drop(path: std::path::PathBuf) -> OsFile {
 }
 
 /// Apply actual worker events and check the unmodified error sent to a waiting control client.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn finish_read_failure(app: &mut PhotocraftApp, source: &str, reason: &str, worker_error: &str) {
     let job = app.jobs.opens.first().map(|tab| tab.job);
     let reply = job.map(|job| {
@@ -275,7 +275,7 @@ fn finish_read_failure(app: &mut PhotocraftApp, source: &str, reason: &str, work
     assert_eq!(messages(app).len(), 1, "the finished event is consumed once");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_drop_read_failures_name_the_source_once_in_foreground_and_background() {
     for name in ["missing.psd", "missing.psdt"] {
@@ -309,7 +309,7 @@ fn native_drop_read_failures_name_the_source_once_in_foreground_and_background()
     assert!(app.ui.recent_files.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path() {
     let (path, source, reason) = missing_source("recent", "missing.psd");
@@ -333,7 +333,7 @@ fn recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn os_open_read_failures_keep_the_existing_full_source_route() {
     let (_, source, reason) = missing_source("os", "missing.psd");
@@ -350,7 +350,7 @@ fn os_open_read_failures_keep_the_existing_full_source_route() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn smart_object_open_read_failures_retain_the_read_source_without_a_save_or_recent_path() {
     let (_, source, reason) = missing_source("smart-object", "missing.psd");
@@ -399,14 +399,14 @@ fn recognized_psd_header_failures_keep_their_diagnostic_and_raw_error() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn template_psd_for_memory_prompt() -> Vec<u8> {
     let mut s = photocraft_engine::Session::new();
     s.execute("file.new", json!({"width": 4, "height": 3, "background": "white"})).unwrap();
     photocraft_io::export(&s.active().unwrap().doc, "small.psd", &Default::default()).unwrap().bytes
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn memory_dialog_reply(app: &mut PhotocraftApp, dialog: DialogId, accept: bool) -> serde_json::Value {
     let method = if accept { "ui.dialog.confirm" } else { "ui.dialog.cancel" };
     let (request, _rx) = ControlRequest::new(method, json!({"dialog": dialog.value()}));
@@ -416,7 +416,7 @@ fn memory_dialog_reply(app: &mut PhotocraftApp, dialog: DialogId, accept: bool) 
     reply
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn finish_successful_template_jobs(app: &mut PhotocraftApp) {
     let jobs: Vec<_> = app.jobs.opens.iter().map(|tab| tab.job).collect();
     for job in jobs {
@@ -427,7 +427,7 @@ fn finish_successful_template_jobs(app: &mut PhotocraftApp) {
 
 /// A real picked byte template reaches preflight through both immediate and worker completion.
 /// Its original source is metadata only: approval still opens Untitled-1 without a save path.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn byte_template_memory_prompt_keeps_the_source_through_real_open_approve_and_cancel() {
     if cfg!(target_pointer_width = "32") {
@@ -489,7 +489,7 @@ fn byte_template_memory_prompt_keeps_the_source_through_real_open_approve_and_ca
 
 /// A stored byte preflight with a valid identity but invalid PSD version drives the real
 /// approval decoder, so both the immediate error and the later worker failure keep raw replies.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn byte_template_memory_approval_decode_failures_name_the_source_and_keep_raw_replies() {
     let header = vec![

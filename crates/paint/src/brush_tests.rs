@@ -1931,7 +1931,7 @@ fn an_aliased_stroke_at_partial_opacity_is_one_flat_colour() {
 /// Large tips rasterize, accumulate and composite in parallel (rows of a dab, tiles of a stroke);
 /// the pixels are the ones the serial path gives, with 8-bit dithering, a selection, Dissolve and
 /// per-dab colour included.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn large_tips_render_the_same_in_parallel_and_serially() {
     let mut sel = Surface::new(PixelFormat::GRAY8);
@@ -1991,7 +1991,7 @@ fn large_tips_render_the_same_in_parallel_and_serially() {
 
 /// The general loop (sampled tips, per-tip textures) paints the same pixels on the thread pool
 /// and serially, at 8-bit, 16-bit and float depth.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn general_loop_strokes_render_the_same_in_parallel_and_serially_at_every_depth() {
     let tip = GrayTile::from_fn(16, 16, |x, y| if (x + y) % 3 == 0 { 1.0 } else { 0.4 });
@@ -2030,7 +2030,7 @@ fn general_loop_strokes_render_the_same_in_parallel_and_serially_at_every_depth(
 /// A CMYK document with its own profile: blend modes other than Normal convert each pixel through
 /// that profile, which is active per thread, so a stroke composited in parallel gives the pixels the
 /// serial path gives (the workers enter the caller's CMYK space too).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_parallel_composite_converts_through_the_documents_cmyk_profile() {
     use craft_cms::synth::{CmykParams, cmyk_profile};

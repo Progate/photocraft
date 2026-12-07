@@ -24,7 +24,7 @@ rustfft = "6.4.1"
 craft = { workspace = true, features = ["imaging"] }
 
 # Parallel tiles on native; wasm builds stay single-threaded.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rayon = { workspace = true }
 
 [dev-dependencies]

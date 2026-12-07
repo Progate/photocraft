@@ -578,11 +578,11 @@ fn spawn(
             .unwrap_or_else(|_| Err("viewport page render panicked".into()));
         let _ = tx.send(Done { page, epoch, exact, region, result });
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::thread::Builder::new().name("pc-viewport-page".into()).spawn(work).is_ok()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         work();
         true

@@ -356,12 +356,12 @@ pub fn local_blur(data: &[f32], w: usize, h: usize, ch: usize, alpha: Option<usi
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         tmp.par_chunks_mut(stride).enumerate().for_each_init(scratch, horizontal);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let mut row = scratch();
         tmp.chunks_mut(stride).enumerate().for_each(|item| horizontal(&mut row, item));
@@ -384,12 +384,12 @@ pub fn local_blur(data: &[f32], w: usize, h: usize, ch: usize, alpha: Option<usi
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         out.par_chunks_mut(stride).enumerate().for_each(vertical);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         out.chunks_mut(stride).enumerate().for_each(vertical);
     }
@@ -461,12 +461,12 @@ pub fn local_blur3x3(
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         out.par_chunks_mut(stride).enumerate().for_each(row);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         out.chunks_mut(stride).enumerate().for_each(row);
     }
@@ -535,12 +535,12 @@ pub fn local_sharpen(
         }
     };
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         out.par_chunks_mut(stride).enumerate().for_each(process_row);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         out.chunks_mut(stride).enumerate().for_each(process_row);
     }

@@ -111,7 +111,7 @@ fn a_file_already_in_the_folder_stops_the_batch_before_any_write() {
     assert_eq!(std::fs::read(dir.path().join("harbor@0.5x.png")).unwrap(), b"keep me");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_file_created_during_encoding_is_preserved() {
     let dir = tempfile::tempdir().unwrap();

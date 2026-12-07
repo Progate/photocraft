@@ -1,7 +1,7 @@
 //! Process-wide memory admission and adaptive tile residency. Native measurements are safe
 //! `sysinfo` calls; web clients retain their explicit MB limit without filesystem assumptions.
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
@@ -75,7 +75,7 @@ pub fn configuration_generation() -> u64 {
     CONFIGURATION.load(Ordering::Relaxed)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn measure() -> Snapshot {
     use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
     static SYSTEM: OnceLock<Mutex<Option<System>>> = OnceLock::new();
@@ -100,7 +100,7 @@ pub fn measure() -> Snapshot {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn measure() -> Snapshot {
     Snapshot::default()
 }
@@ -170,20 +170,20 @@ pub fn try_reserve_operation(bytes: u64) -> Result<Reservation, String> {
 /// How long [`try_reserve_operation`] waits for a working set to be returned. WebAssembly has one
 /// thread, so nothing can be returned meanwhile and it tries once.
 struct Wait {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     deadline: std::time::Instant,
 }
 
 impl Wait {
     fn new() -> Self {
         Self {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             deadline: std::time::Instant::now() + std::time::Duration::from_secs(30),
         }
     }
 
     /// Sleeps until a reservation is released or a slice ends; false once the deadline has passed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn for_release(&self) -> bool {
         let now = std::time::Instant::now();
         if now >= self.deadline {
@@ -196,19 +196,19 @@ impl Wait {
         true
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn for_release(&self) -> bool {
         false
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static RELEASED: (Mutex<()>, std::sync::Condvar) = (Mutex::new(()), std::sync::Condvar::new());
 
 impl Drop for Reservation {
     fn drop(&mut self) {
         RESERVED.fetch_sub(self.0, Ordering::AcqRel);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let _guard = RELEASED.0.lock().unwrap_or_else(PoisonError::into_inner);
             RELEASED.1.notify_all();

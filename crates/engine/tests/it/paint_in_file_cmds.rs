@@ -15,7 +15,7 @@ mod layers_to_files_prefix_tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn empty_prefix_writes_underscore_names_at_each_depth() {
         for depth in [8, 16, 32] {
             let dir = tempfile::tempdir().unwrap();

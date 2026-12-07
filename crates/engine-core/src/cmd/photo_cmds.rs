@@ -26,19 +26,19 @@ use crate::{EngineError, Result, Session};
 
 /// Wall-clock timer for the `ms` fields of results (always 0 on the web, where
 /// `std::time::Instant` is unavailable).
-pub(crate) struct Stopwatch(#[cfg(not(target_arch = "wasm32"))] std::time::Instant);
+pub(crate) struct Stopwatch(#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))] std::time::Instant);
 
 impl Stopwatch {
     pub(crate) fn start() -> Self {
         Stopwatch(
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             std::time::Instant::now(),
         )
     }
     pub(crate) fn ms(&self) -> f64 {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         return self.0.elapsed().as_secs_f64() * 1000.0;
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         0.0
     }
 }
@@ -268,7 +268,7 @@ impl SourceLoad {
 }
 
 /// A lower bound on retained tiles for an all-RGB JPEG sweep. Leave other inputs to the importer.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn jpeg_source_tile_bytes(paths: &[String], budget: usize) -> Option<usize> {
     use std::io::Read as _;
 
@@ -345,7 +345,7 @@ fn load_sources(s: &Session, p: &Value, cmd: &str, budget: Option<usize>) -> Res
         Some(Value::String(dir)) => list_images(dir)?,
         _ => Vec::new(),
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if src.out.is_empty()
         && paths.len() >= 2
         && let Some(budget) = budget

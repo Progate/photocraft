@@ -1083,7 +1083,7 @@ mod tests {
     /// the threshold charge is a thread-local test seam, so nothing near a gigabyte is allocated.
     #[test]
     fn layered_tiff_import_uses_the_adaptive_budget_approval_options() {
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let gb = 1u64 << 30;
@@ -1241,7 +1241,7 @@ mod tests {
 
         use photocraft_codecs::{ChannelLayout, EncodeOptions, Format, Image, SampleType};
 
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let mut img = Image::from_raw(4, 3, ChannelLayout::Rgb, SampleType::U8, vec![40; 4 * 3 * 3]).unwrap();
@@ -1285,7 +1285,7 @@ mod tests {
         use std::cell::Cell;
         use std::rc::Rc;
 
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let gb = 1u64 << 30;
@@ -1340,7 +1340,7 @@ mod tests {
         use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
         use std::time::{Duration, Instant};
 
-        if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+        if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
             return;
         }
         let gb = 1u64 << 30;

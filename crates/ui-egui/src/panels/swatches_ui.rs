@@ -181,7 +181,7 @@ fn new_group(app: &mut PhotocraftApp, name: String) {
 /// Command params for a picked file: a real path keeps the journal small; browser files arrive
 /// as bytes.
 pub(crate) fn source(name: &str, bytes: &[u8]) -> Value {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if std::path::Path::new(name).is_absolute() && std::path::Path::new(name).is_file() {
         return json!({"path": name});
     }

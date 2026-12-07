@@ -1,5 +1,5 @@
 //! #6613: each artboard must have its own output even when names collide on disk.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use std::collections::HashSet;
 use std::path::Path;

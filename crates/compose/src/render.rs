@@ -111,7 +111,7 @@ fn render_tiled_with_alloc<A: BufferAlloc + Sync>(doc: &Document, rect: Rect, ti
         }
     };
     let band_len = w.saturating_mul(tile as usize).min(out.px.len()).max(1);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         let bands = rect.height().div_ceil(tile as u32) as usize;
@@ -141,7 +141,7 @@ fn render_tiled_with_alloc<A: BufferAlloc + Sync>(doc: &Document, rect: Rect, ti
             })?;
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     for (i, band) in out.px.chunks_mut(band_len).enumerate() {
         let y0 = rect.y0 + i as i32 * tile;
         for t in band_tiles(y0) {

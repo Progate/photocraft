@@ -70,7 +70,7 @@ impl Default for SelectionTools {
 }
 
 impl SelectionTools {
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn hold_rectangle_result_for_test(
         &mut self,
         document: u64,
@@ -86,11 +86,11 @@ impl SelectionTools {
 
     /// Cancel obsolete work when the boundary test is no longer needed.
     pub(crate) fn cancel_rectangle_scan(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(running) = &self.rectangle.running {
             running.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             self.rectangle.running = None;
         }
@@ -235,14 +235,14 @@ struct WandClick {
 
 type RectangleKey = (u64, u64, u64);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct RunningRectangle {
     key: RectangleKey,
     receiver: std::sync::mpsc::Receiver<Result<bool, ()>>,
     cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 struct RunningRectangle {
     key: RectangleKey,
     scan: crate::canvas::rectangle_classifier::RectangleScan,
@@ -261,7 +261,7 @@ impl RectangleState {
         if self.ready.is_some_and(|(k, _)| k != key) {
             self.ready = None;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(running) = &self.running {
             if running.key != key {
                 running.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -282,7 +282,7 @@ impl RectangleState {
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         if let Some(running) = &mut self.running {
             if running.key != key {
                 self.running = None;
@@ -305,7 +305,7 @@ impl RectangleState {
         }
         if self.running.is_none() {
             let scan = crate::canvas::rectangle_classifier::RectangleScan::new(selection.clone());
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 let (tx, rx) = std::sync::mpsc::channel();
                 let wake = ctx.clone();
@@ -335,13 +335,13 @@ impl RectangleState {
                     self.ready = Some((key, false));
                 }
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 self.running = Some(RunningRectangle { key, scan });
             }
         }
         // Web advances its scan on a later frame; a native worker wakes the UI on completion.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         ctx.request_repaint_after(std::time::Duration::from_millis(16));
         false
     }
@@ -1230,7 +1230,7 @@ mod tests {
 #[path = "../marquee_type_layer_ctrl_cursor_tests.rs"]
 mod marquee_type_layer_ctrl_cursor_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod rectangle_runtime_tests {
     use super::*;
     use photocraft_color::{ColorMode, PixelFormat, SampleType};

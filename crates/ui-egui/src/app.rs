@@ -9,7 +9,7 @@ use super::{
 mod clipboard;
 mod commands;
 pub(crate) use commands::{refusal_status, translated_refusal};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod control;
 pub(crate) mod doc_queries;
 mod files;
@@ -97,7 +97,7 @@ impl PhotocraftApp {
             move_pick: None,
             caps_lock: false,
             opacity_keys: craft::behavior::DigitKeys::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             control: None,
             live_adjust: None,
             #[cfg(test)]
@@ -144,7 +144,7 @@ impl PhotocraftApp {
             export_open: None,
             pending_reveal: None,
             pattern_fill: Default::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             filter_preview_worker: Default::default(),
             redraws: Default::default(),
             redraw_landed: 0,
@@ -153,7 +153,7 @@ impl PhotocraftApp {
             adjust_preview: None,
             live_adjust_preview: None,
             levels_clipping: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             input_queued_for: None,
             automation_input: false,
             programmatic_playback: false,
@@ -253,10 +253,10 @@ impl PhotocraftApp {
             min_frame_ms: None,
             last_frame_start_ms: 0.0,
             jobs: Default::default(),
-            #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
+            #[cfg(all(debug_assertions, not(all(target_arch = "wasm32", target_os = "unknown"))))]
             live_tokens: theme::live::LiveTokens::from_env(),
         };
-        #[cfg(all(test, not(target_arch = "wasm32")))]
+        #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
         photocraft_raster::spill::use_test_volume_space();
         // Saved preferences are in place before the first frame; recovery starts in upkeep.
         prefs_ui::load(&mut app);
@@ -290,7 +290,7 @@ impl eframe::App for PhotocraftApp {
         // The window placements the frames write on a thread of their own, and the last one the write interval held
         // back, reach the file before the process ends (#20682).
         craft::ui::runtime::windows::finish_placement_writes(&self.ctx);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.close_control();
         if let Some(at_exit) = self.services.at_exit.take() {
             at_exit();
@@ -312,7 +312,7 @@ impl eframe::App for PhotocraftApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let frame_start = gpu_canvas::now_ms();
         self.framework_before_input(ctx);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         crate::text::installed_fonts::on_input(raw_input);
         if let Some(tablet_poll) = self.services.tablet_poll.as_mut() {
             tablet_poll(raw_input.focused);
@@ -325,7 +325,7 @@ impl eframe::App for PhotocraftApp {
         // Native menu clicks become the commands they fire (see `native_menu`).
         native_menu::poll(self, ctx);
         shortcuts::clipboard_keys(ctx, ctx.text_edit_focused() || self.ui.text_edit.is_some(), raw_input);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.withdraw_stale_input(ctx);
         // A pen held still is no touch screen's press-and-hold right click (stylus.rs).
         let pen_down = self.stylus.pen_contacts.observe(&raw_input.events);
@@ -338,6 +338,7 @@ impl eframe::App for PhotocraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         // Hands the runtime the native window (on Windows it answers the window's hit test) and
         // maximizes a window bigger than its display (1440 × 900 on 1366 × 768) once (#315).
+        // eframe's frame has a native window only from its winit runner; BrowserOS hosts the app without one.
         #[cfg(not(target_arch = "wasm32"))]
         craft::ui::shell::embed::before_ui(ui.ctx(), frame);
         #[cfg(test)]

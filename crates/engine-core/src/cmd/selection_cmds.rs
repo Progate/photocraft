@@ -735,7 +735,7 @@ fn grow_similar(s: &mut Session, p: &Value, contiguous: bool) -> Result<Value> {
             }
         }
     } else {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             use rayon::prelude::*;
             out.par_iter_mut().zip(px.par_iter()).for_each(|(o, q)| {
@@ -744,7 +744,7 @@ fn grow_similar(s: &mut Session, p: &Value, contiguous: bool) -> Result<Value> {
                 }
             });
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         for (o, q) in out.iter_mut().zip(&px) {
             if *o == 0.0 && matcher.matches(*q) {
                 *o = 1.0;

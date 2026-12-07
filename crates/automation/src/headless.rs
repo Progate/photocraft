@@ -139,13 +139,13 @@ impl Headless {
         drained
     }
 
-    #[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     /// Enable the native GPU renderer backend with lazy device initialization.
     pub fn enable_gpu(&mut self) {
         self.renderer = Some(Box::new(crate::gpu::GpuRenderer::lazy()));
     }
 
-    #[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     /// Builder method to enable the native GPU renderer backend.
     pub fn with_gpu(mut self) -> Self {
         self.enable_gpu();

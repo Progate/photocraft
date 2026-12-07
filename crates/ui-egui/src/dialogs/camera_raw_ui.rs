@@ -63,7 +63,7 @@ pub use sidecar::sidecar_path;
 const PROXY_SIDE: usize = 900;
 /// Smallest run of proxy pixels one rayon task takes in the per-pixel passes: below it the
 /// split costs more than the work.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const PARALLEL_MIN_PIXELS: usize = 16 * 1024;
 
 /// The hosted workspace this module opens.

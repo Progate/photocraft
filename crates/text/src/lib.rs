@@ -170,7 +170,7 @@ static SHARED: warm::Warm<std::sync::Mutex<TextEngine>> = warm::Warm::new();
 /// Whether [`shared`] scans the installed fonts (native builds, outside tests, unless
 /// `PHOTOCRAFT_NO_SYSTEM_FONTS` is set). Without the scan it is cheap to build.
 fn uses_system_fonts() -> bool {
-    scans_system_fonts(cfg!(not(target_arch = "wasm32")) && !cfg!(test), |name| std::env::var_os(name).is_some())
+    scans_system_fonts(cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && !cfg!(test), |name| std::env::var_os(name).is_some())
 }
 
 /// [`uses_system_fonts`] for a native build outside this crate's own tests (`native`) and the

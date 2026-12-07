@@ -160,7 +160,7 @@ mod arrange_menu_icons_tests;
 #[cfg(test)]
 mod bar_cursor_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod zoom_out_at_minimum_tests;
 
 #[cfg(test)]
@@ -213,7 +213,7 @@ mod open_recent_tests {
         assert!(invoke(&mut app, &ctx, "file.removeRecent", json!({})).is_err(), "needs a path");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn opening_a_file_records_it_as_recent() {
         use photocraft_color::{ColorMode, SampleType};
@@ -255,7 +255,7 @@ mod quick_export_label_tests {
             let rows = menu_rows(&app);
             let quick: Vec<_> = rows.iter().filter(|r| r.command.id == "file.export.quickExportAsPng").collect();
             assert_eq!(quick.len(), 1, "the catalogue and UI command must not create duplicate items");
-            let shown_format = if cfg!(target_arch = "wasm32") { "PNG" } else { expected };
+            let shown_format = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "PNG" } else { expected };
             assert_eq!(quick[0].label, format!("Quick Export as {shown_format}"));
             let id = crate::i18n::Lang::from_code("id").unwrap();
             let localized = translated_menu_label(id, &quick[0].command.id, &quick[0].label);

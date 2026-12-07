@@ -104,12 +104,12 @@ fn default_preview_proxy(doc: &Document, f: &Map<String, Value>) -> Result<Docum
     super::preview_proxy(doc, f, &photocraft_engine::color_cmds::document_profile(doc))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn default_exact_estimate(doc: &Document, f: &Map<String, Value>) -> Option<u64> {
     super::exact_estimate(doc, f, &photocraft_engine::color_cmds::document_profile(doc))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn default_poll_or_start_preview(
     ui: &mut egui::Ui,
     key: egui::Id,
@@ -717,7 +717,7 @@ fn export_document_scales_when_only_the_height_changes() {
     assert_eq!(scaled_size(10.0, 300.0, 0.01), (1.0, 3.0));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn layered_preview_runs_outside_the_ui_frame() {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
@@ -971,7 +971,7 @@ fn a_second_take_in_a_frame_answers_nothing_twice() {
     assert_eq!(open.texture.as_ref().map(egui::TextureHandle::id), texture);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn preview_workers_keep_the_captured_source_profile() {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());

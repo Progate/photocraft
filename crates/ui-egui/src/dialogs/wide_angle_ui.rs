@@ -275,9 +275,9 @@ pub fn open(app: &mut PhotocraftApp, _ctx: &egui::Context) -> Result<(), String>
 /// Opens the workspace for the menu command; a `{ui}` request addresses the open workspace (`workspace_ui`), and is an
 /// error while it is closed rather than a run with the defaults.
 pub fn menu(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Result<Value, String>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let request = workspace_request;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let request = browser_workspace_request;
     menu_with_workspace_request(app, ctx, id, params, request)
 }
@@ -301,13 +301,13 @@ fn menu_with_workspace_request(
     None
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn workspace_request(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -> Option<Result<Value, String>> {
     let ui = params.get("ui")?;
     Some(if app.wide_angle.is_some() { crate::control::dialogs::workspace_ui(app, ctx, KEY, ui) } else { Err("Adaptive Wide Angle is not open".into()) })
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn browser_workspace_request(_app: &mut PhotocraftApp, _ctx: &egui::Context, params: &Value) -> Option<Result<Value, String>> {
     // A workspace control must never fall through to an engine edit with default parameters.
     params.get("ui").map(|_| Err("Workspace controls are unavailable in the browser".into()))

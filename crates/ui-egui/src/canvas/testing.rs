@@ -303,7 +303,7 @@ pub(crate) fn window(app: &mut PhotocraftApp, size: egui::Vec2) {
 /// Sends the control request `method` with `params` and returns its reply, then runs frames until the window host has
 /// delivered what the request queued (`ui.pointer` queues its events for the canvas's tool host). A request maps
 /// document points through the view the canvas last showed, so the canvas shows one first.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn control(app: &mut PhotocraftApp, method: &str, params: serde_json::Value) -> serde_json::Value {
     shown(app);
     let ctx = ctx(app);

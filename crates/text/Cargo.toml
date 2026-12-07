@@ -32,7 +32,7 @@ base64 = "0.23"
 # to the generic Unicode rules for those scripts.
 # Native only: the glyph rasteriser composites and converts its pixel buffers on all cores.
 # The Catalog's system listing (CoreText, DirectWrite and fontconfig files) is native only too.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 parley = { version = "0.11", default-features = false, features = ["std", "complex-scripts"] }
 craft-font-catalog = { workspace = true, features = ["system"] }
 rayon = { workspace = true }

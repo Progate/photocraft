@@ -1,6 +1,6 @@
 //! File › Automate › Lens Correction hands back a Grayscale 8-bit source as RGB 8-bit, as
 //! Photoshop does; other modes and depths keep today's behaviour (#13990).
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use std::path::{Path, PathBuf};
 

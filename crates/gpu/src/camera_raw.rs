@@ -78,7 +78,7 @@ pub struct CameraRawDevelop {
     luts_view: wgpu::TextureView,
     source: Option<Image>,
     target: Option<Image>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     readback: Option<wgpu::Buffer>,
 }
 
@@ -201,7 +201,7 @@ impl CameraRawDevelop {
             luts_view,
             source: None,
             target: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             readback: None,
         }
     }
@@ -367,7 +367,7 @@ impl CameraRawDevelop {
     /// Develops `source` and reads the result back (blocking; native only, the web has no
     /// blocking wait). GPU errors and a lost device are `Err`; `health`, when the device is
     /// watched, records a loss.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[allow(clippy::too_many_arguments)]
     pub fn develop(
         &mut self,
@@ -396,7 +396,7 @@ impl CameraRawDevelop {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[allow(clippy::too_many_arguments)]
     fn develop_inner(
         &mut self,

@@ -35,7 +35,7 @@ pub fn load(app: &mut PhotocraftApp) {
     // This is the launch: the settings read only then take effect for the run (the undo keys, #14319).
     // A later merge from another instance goes through `set_saved_prefs` and leaves them alone.
     app.session.prefs.launch();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         app.prefs_rt.saved_colors = Some(app.session.prefs().tool_colors.0.clone());
     }
@@ -58,7 +58,7 @@ pub fn load(app: &mut PhotocraftApp) {
 
 /// Takes the store's values into the session and reports what its load found: a damaged file
 /// moved aside on the status line; the values reset to defaults, from either source, come back.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn adopt_stored(app: &mut PhotocraftApp) -> Vec<craft::settings::SectionError> {
     let Some((store, report)) = app.services.settings.as_mut() else { return Vec::new() };
     let saved = store.get().clone();
@@ -76,7 +76,7 @@ fn adopt_stored(app: &mut PhotocraftApp) -> Vec<craft::settings::SectionError> {
 
 /// The web build reads `Services::load_prefs` (browser storage) until it opens its own settings
 /// store (FW-264).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn adopt_stored(app: &mut PhotocraftApp) -> Vec<craft::settings::SectionError> {
     let Some(text) = app.services.load_prefs.as_mut().and_then(|f| f()) else { return Vec::new() };
     match app.session.load_prefs_json(&text) {

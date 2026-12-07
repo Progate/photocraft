@@ -593,7 +593,7 @@ pub(crate) fn translated_refusal(error: &str) -> Option<String> {
         })
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod image_processor_empty_source_tests {
     use super::*;
 

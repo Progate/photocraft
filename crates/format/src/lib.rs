@@ -44,7 +44,7 @@ use photocraft_doc::Document;
 use photocraft_raster::Rgba8Image;
 
 pub use atomic::{atomic_write, atomic_write_no_follow, atomic_write_progress, atomic_write_stream, atomic_write_stream_progress};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use autosave::RecoveryStore;
 pub use autosave::{Autosaver, RecoveryEntry, discard_recovery, list_recovery, recover};
 pub use convert::MAX_GROUP_DEPTH;
@@ -161,10 +161,10 @@ pub const MAX_CANVAS_PIXELS: u64 = MAX_CANVAS_SIDE as u64 * MAX_CANVAS_SIDE as u
 /// memory, which the editor, the file's own bytes and the loaded document's composites share, so
 /// the desktop defaults (1 GiB a blob, 16 GiB in all) would let a small, highly compressible
 /// bundle exhaust it before any budget is reached.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub const BROWSER_MAX_BLOB_BYTES: usize = 512 << 20;
 /// See [`BROWSER_MAX_BLOB_BYTES`].
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub const BROWSER_MAX_TOTAL_BYTES: u64 = 1 << 30;
 
 /// The least [`total_budget`] gives a machine whose memory is known, so a load isn't refused
@@ -187,9 +187,9 @@ pub fn total_budget(cap: u64, available_ram: Option<u64>, scratch_room: Option<u
 
 impl Default for LoadOptions {
     fn default() -> Self {
-        #[cfg_attr(not(target_arch = "wasm32"), allow(unused_mut))]
+        #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(unused_mut))]
         let mut limits = craft_pcraft_format::Limits::default();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             limits.max_blob_bytes = limits.max_blob_bytes.min(BROWSER_MAX_BLOB_BYTES);
             limits.max_total_bytes = limits.max_total_bytes.min(BROWSER_MAX_TOTAL_BYTES);

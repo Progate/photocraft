@@ -220,7 +220,7 @@ where
     let mut todo = Vec::new();
     effect_layers(layers, rect, 0, &mut todo);
     let build = |l: &std::borrow::Cow<Layer>| setting(&mut || effect_maps_with(l, rect, cx, alloc).map(|_| ()));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if todo.len() > 1 {
         use rayon::prelude::*;
         return todo.par_iter().try_for_each(build);

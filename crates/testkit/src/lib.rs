@@ -3,7 +3,7 @@
 
 pub mod corpus;
 pub mod gpu;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod perf;
 pub mod sweep;
 

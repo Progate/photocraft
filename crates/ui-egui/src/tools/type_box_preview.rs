@@ -134,7 +134,7 @@ pub(crate) struct TypeBoxPreview {
 
 /// Whether handle drags render in the background here.
 fn enabled(app: &PhotocraftApp) -> bool {
-    cfg!(not(target_arch = "wasm32")) && app.background_jobs
+    cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && app.background_jobs
 }
 
 /// A handle drag of `p`'s layer is in progress.

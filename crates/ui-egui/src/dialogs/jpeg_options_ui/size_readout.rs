@@ -20,10 +20,10 @@ use crate::{ExportSettings, PhotocraftApp};
 
 /// The largest document, in pixels, whose size is worked out. Flattening and encoding 40 MP takes
 /// a second or two on a worker and about 160 MB at 8 bits, as Export As's exact size does (#6595).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_PX: u64 = 40_000_000;
 /// The web build encodes in the frame: up to 4 MP keeps a settings change under a frame or so.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const MAX_PX: u64 = 4_000_000;
 
 /// Whether a document of `size` gets a size readout (see [`MAX_PX`]).
@@ -111,11 +111,11 @@ fn run(job: impl FnOnce() -> Option<u64> + Send + 'static, slot: Slot, done: imp
         *answer.lock().unwrap_or_else(PoisonError::into_inner) = Some(size);
         done();
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if std::thread::Builder::new().name("jpeg-options-size".into()).spawn(work).is_err() {
         *slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(None);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = slot;
         work();

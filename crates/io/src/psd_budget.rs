@@ -14,7 +14,7 @@ use crate::IoError;
 
 /// Default allowance for PSD layer, mask and merged-image pixels, including conversion
 /// workspace and tile padding. Other format/parser limits still apply. Callers may lower it.
-pub const DEFAULT_PSD_IMPORT_PIXEL_BYTES: u64 = if cfg!(target_arch = "wasm32") { 1 << 30 } else { 2 << 30 };
+pub const DEFAULT_PSD_IMPORT_PIXEL_BYTES: u64 = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 1 << 30 } else { 2 << 30 };
 
 /// Structured memory estimate for a PSD/PSB import.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

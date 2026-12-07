@@ -106,7 +106,7 @@ pub fn unmix(base: &Surface, mixed: &Surface, mask: &LayerMask) -> Surface {
         let bare = !base.has_tiles_in(area) && !mixed.has_tiles_in(area);
         !area.is_empty() && !(bare && (fmt.alpha || same_default))
     });
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if whole.tile_count() >= 8 && rayon::current_num_threads() > 1 {
         use rayon::prelude::*;
         // Eight reusable slots bound both scratch and in-flight results, even for a
@@ -321,7 +321,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     /// Require parallel native mask recovery to match one worker exactly, including hidden and empty tiles.
     fn native_parallel_unmix_matches_one_worker_bit_for_bit() {
         let serial = rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap();

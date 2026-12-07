@@ -253,13 +253,13 @@ pub(crate) fn render_lab_with<A: crate::BufferAlloc>(doc: &Document, rect: Rect,
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         let chunk_len = w.saturating_mul(rows).min(out.px.len()).max(1);
         out.px.par_chunks_mut(chunk_len).enumerate().for_each(|(i, px)| band(i, px));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let chunk_len = w.saturating_mul(rows).min(out.px.len()).max(1);
         for (i, px) in out.px.chunks_mut(chunk_len).enumerate() {

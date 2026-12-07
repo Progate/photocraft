@@ -38,12 +38,12 @@ impl Reduction {
 
 /// `out` in rows of `len` texels, each with its row index, in parallel on native targets.
 fn par_rows<T: Send>(out: &mut [T], len: usize, row: impl Fn(usize, &mut [T]) + Sync) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         out.par_chunks_mut(len.max(1)).enumerate().for_each(|(i, o)| row(i, o));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     for (i, o) in out.chunks_mut(len.max(1)).enumerate() {
         row(i, o);
     }

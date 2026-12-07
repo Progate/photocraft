@@ -50,11 +50,11 @@ use crate::theme::AppTheme;
 /// `window.json` in the settings folder `settings`. Without a settings folder (tests, the web) there is none, and those
 /// windows open at their default size each time.
 pub(crate) fn placement_store(settings: Option<&std::path::Path>) -> Option<Arc<Mutex<craft::window::restore::Store>>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         settings.map(|dir| Arc::new(Mutex::new(craft::window::restore::Store::at(&dir.join(craft::window::restore::FILE_NAME)))))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = settings;
         None
@@ -373,7 +373,7 @@ impl Framework {
     }
 
     /// The host's file service. The web has no host `Files` until FW-264 and reads its own dialog path.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn files(&self) -> &dyn Files {
         self.host.files()
     }
@@ -433,7 +433,7 @@ impl Framework {
 
     /// Opens the suite folder this machine shares with the other Craft apps, in place of the
     /// in-memory suite the app starts with.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn open_suite(&mut self, ctx: &egui::Context) {
         // A nightly keeps its in-memory suite; never open the stable shared theme store.
         if !crate::os_window::stable_services_allowed() {

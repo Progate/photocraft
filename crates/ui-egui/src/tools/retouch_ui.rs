@@ -881,12 +881,12 @@ fn lasso_selects_pixels(points: &[[f64; 2]], canvas: photocraft_geom::Rect, anti
 /// compiler vectorizes.
 fn any_at_least(mask: &[f32], least: f32) -> bool {
     let block = |b: &[f32]| b.iter().fold(false, |found, v| found | (*v >= least));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         mask.par_chunks(1 << 16).any(block)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     mask.chunks(1 << 16).any(block)
 }
 

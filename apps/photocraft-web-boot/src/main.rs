@@ -23,12 +23,12 @@
 
 /// First line of `parts.txt`. Some hosts answer a missing file with the home page and HTTP 200;
 /// without this an HTML page would be read as a list of parts.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 const MARKER: &str = "photocraft-parts 1";
 
 /// The part names in a `parts.txt`, in order, or `None` when the text isn't one. A name is a
 /// file next to `parts.txt`: anything that could point elsewhere is refused.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn parts(list: &str) -> Option<Vec<String>> {
     let mut lines = list.lines().map(str::trim).filter(|l| !l.is_empty());
     if lines.next() != Some(MARKER) {
@@ -40,7 +40,7 @@ fn parts(list: &str) -> Option<Vec<String>> {
 }
 
 /// What the joined parts hold, told by their first bytes.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Payload {
     /// The gzip packaging made, still to be inflated.
@@ -51,12 +51,12 @@ enum Payload {
 }
 
 /// Enough leading bytes to tell the payloads apart.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 const HEAD: usize = 4;
 
 /// What a download starting with `head` (at least `HEAD` bytes, or all there were) holds, or
 /// `None` when it is neither, such as a web page or nothing at all.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn payload(head: &[u8]) -> Option<Payload> {
     if head.starts_with(&[0x1f, 0x8b]) {
         Some(Payload::Gzip)
@@ -68,10 +68,10 @@ fn payload(head: &[u8]) -> Option<Payload> {
 }
 
 /// Gzip inflated a chunk at a time, for browsers that can't do it themselves.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 struct Inflater(flate2::write::GzDecoder<Vec<u8>>);
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 impl Inflater {
     fn new() -> Self {
         Inflater(flate2::write::GzDecoder::new(Vec::new()))
@@ -92,7 +92,7 @@ impl Inflater {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod boot {
     use std::cell::RefCell;
     use std::rc::Rc;
@@ -341,12 +341,12 @@ mod boot {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn main() {
     boot::start();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn main() {
     eprintln!("photocraft-web-boot only runs in the browser: packaging/web/package.sh builds it with `trunk build --release` in apps/photocraft-web-boot");
 }

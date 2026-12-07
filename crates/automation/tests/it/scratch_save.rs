@@ -1,6 +1,6 @@
 //! A scripted `.pcraft` save refuses to write previews or a full-size composite rendered from
 //! scratch tiles that could not be read. The scratch store is per process, so the test needs its own (nextest runs every test in one).
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use photocraft_automation::{AutomationError, files};
 use photocraft_doc::{ColorMode, Document, Layer, PixelFormat, Rect, SampleType, Size};

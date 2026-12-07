@@ -150,7 +150,7 @@ fn persist_colors(app: &mut PhotocraftApp, ctx: &egui::Context) {
     app.prefs_rt.tool_cmyk_picks = app.session.tools.cmyk_picks.clone();
     app.prefs_rt.tool_cmyk_roles = Some(roles);
     let saved = color_value(now, &app.prefs_rt.tool_cmyk_picks, roles);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let saved = {
         let mut saved = saved;
         photocraft_engine::prefs::stamp_tool_color_picks(&mut saved, &app.session.prefs().tool_colors);

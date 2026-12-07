@@ -18,7 +18,7 @@ fn is_dng(path: &str) -> bool {
 /// The settings of the sidecar beside `path`, when there is one that parses: the settings, what
 /// the loader skipped, and the sidecar's file name. A sidecar that doesn't parse is ignored (the
 /// raw still opens) and reported in the log.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn read_sidecar(path: &str) -> Option<(CameraRaw, photocraft_io::camera_raw_xmp::LoadReport, String)> {
     let sidecar = sidecar_path(path);
     let Some(bytes) = read_bounded(&sidecar) else {
@@ -35,7 +35,7 @@ pub(super) fn read_sidecar(path: &str) -> Option<(CameraRaw, photocraft_io::came
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn read_sidecar(_: &str) -> Option<(CameraRaw, photocraft_io::camera_raw_xmp::LoadReport, String)> {
     None
 }
@@ -110,7 +110,7 @@ pub(super) fn store_sidecar(app: &mut PhotocraftApp, raw: &RawOpen, params: &Cam
 
 /// `None` when there is no sidecar at `sidecar`, else whether PhotoCraft wrote it. One that
 /// can't be read or is too large to be ours counts as another application's.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn existing_sidecar_is_ours(sidecar: &str) -> Option<bool> {
     std::fs::symlink_metadata(sidecar).ok()?;
     Some(read_bounded(sidecar).is_some_and(|b| photocraft_io::camera_raw_xmp::is_photocraft_xmp(&b)))
@@ -120,14 +120,14 @@ pub(super) fn existing_sidecar_is_ours(sidecar: &str) -> Option<bool> {
 /// [`photocraft_io::camera_raw_xmp::MAX_XMP_BYTES`]; `None` for anything else (missing, a folder,
 /// a pipe or device that might never end, larger). Never reads more than the cap plus one byte, and
 /// never blocks opening a pipe.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn read_bounded(path: &str) -> Option<Vec<u8>> {
     // One nonblocking open judged by the opened handle (regular file, at most the cap): a name
     // checked and then opened again could be swapped for a pipe in between.
     photocraft_format::read_file_limited(std::path::Path::new(path), photocraft_io::camera_raw_xmp::MAX_XMP_BYTES as u64).ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn existing_sidecar_is_ours(_: &str) -> Option<bool> {
     None
 }

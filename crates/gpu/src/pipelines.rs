@@ -93,7 +93,7 @@ impl Pipelines {
     /// maps render to R32Float / R16Float, which some adapters (e.g. GL without float render
     /// targets) can't: a failed map pipeline only turns layer effects to the CPU compositor
     /// ([`Self::effect_maps`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn build_all(&self, device: &wgpu::Device, sequential: bool) -> Option<String> {
         let _building = building();
         let missing: Vec<&KernelPipelines> = self.kernels.iter().filter(|k| k.built.get().is_none()).collect();

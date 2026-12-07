@@ -142,17 +142,17 @@ impl Plugin {
         };
         // A few bands at a time: one per worker, and no more instances than the run's memory
         // budget holds at their cap, so peak memory stays bounded however many cores run (#8603).
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let group = self.limits().parallel_bands(rayon::current_num_threads());
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let group = 1;
         for chunk in bands.chunks(group) {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let results: Vec<Result<Surface>> = {
                 use rayon::prelude::*;
                 chunk.par_iter().map(run).collect()
             };
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let results: Vec<Result<Surface>> = chunk.iter().map(run).collect();
             for r in results {
                 for (c, t) in r?.tiles() {

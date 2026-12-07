@@ -4,13 +4,13 @@ use serde_json::json;
 
 use super::*;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn new_doc(app: &mut PhotocraftApp, name: &str) {
     app.run("file.new", json!({"width": 64, "height": 64, "name": name})).unwrap();
 }
 
 /// The `Window › Arrange` entries returned by `ui.menu.list` as `(id, label, shortcut)`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn arrange_list(app: &mut PhotocraftApp, ctx: &egui::Context) -> Vec<(String, String, Option<String>)> {
     let (req, _rx) = crate::control::ControlRequest::new("ui.menu.list", json!({}));
     let reply = match crate::control::handle(app, ctx, &req) {
@@ -31,7 +31,7 @@ fn arrange_list(app: &mut PhotocraftApp, ctx: &egui::Context) -> Vec<(String, St
         .collect()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn arrange_menu_matches_measured_order_and_active_document_label() {
     let ctx = egui::Context::default();

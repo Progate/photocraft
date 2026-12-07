@@ -243,7 +243,7 @@ fn adaptive_budget_requires_explicit_approval_in_confirmation_range() {
 
 #[test]
 fn explicit_approval_allows_confirmation_range_but_never_bypasses_hard_boundary() {
-    if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
         return; // the 6 GiB hard limit is above the 32-bit aggregate cap
     }
     let gb = 1u64 << 30;
@@ -270,7 +270,7 @@ fn explicit_approval_allows_confirmation_range_but_never_bypasses_hard_boundary(
 
 #[test]
 fn zero_available_ram_refuses_admission() {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return; // the web policy ignores a host snapshot; it has its own tests
     }
     let file = testgen::small(Version::Psd, Compression::Zip);
@@ -288,7 +288,7 @@ fn zero_available_ram_refuses_admission() {
 /// free memory at all it is refused and the refusal says why.
 #[test]
 fn small_file_opens_with_little_free_memory_and_a_refusal_names_it() {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return; // the web policy ignores a host snapshot; it has its own tests
     }
     let file = testgen::small(Version::Psd, Compression::Zip);
@@ -309,7 +309,7 @@ fn small_file_opens_with_little_free_memory_and_a_refusal_names_it() {
 
 #[test]
 fn preflight_rejection_and_approval_files_release_gate() {
-    if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
         return;
     }
     let mut file = testgen::small(Version::Psd, Compression::Zip);
@@ -343,7 +343,7 @@ fn preflight_rejection_and_approval_files_release_gate() {
 
 #[test]
 fn retry_estimate_cap_rejects_altered_or_enlarged_file() {
-    if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
         return;
     }
     let gb = 1u64 << 30;
@@ -365,7 +365,7 @@ fn retry_estimate_cap_rejects_altered_or_enlarged_file() {
 
 #[test]
 fn caller_zero_and_lower_caps_cannot_bypass_hard_boundary() {
-    if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
         return;
     }
     let gb = 1u64 << 30;
@@ -461,7 +461,7 @@ fn nested_tiff_layer_import_consumes_composite_and_estimate_without_resetting_pa
 /// gigabytes.
 #[test]
 fn real_import_propagates_high_memory_approval_and_its_estimate_bound() {
-    if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
         return;
     }
     let gb = 1u64 << 30;
@@ -511,7 +511,7 @@ fn memory_drop_while_waiting_for_the_gate_refuses_before_decoding() {
     use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
     use std::time::{Duration, Instant};
 
-    if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
         return;
     }
     let gb = 1u64 << 30;
@@ -561,7 +561,7 @@ fn memory_drop_while_waiting_for_the_gate_refuses_before_decoding() {
 /// with spilling off the RAM-only policy applies unchanged. Nothing near a gigabyte is allocated.
 #[test]
 fn real_import_admits_tile_pixels_against_scratch_room_only_while_spilling() {
-    if cfg!(any(target_arch = "wasm32", target_pointer_width = "32")) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), target_pointer_width = "32")) {
         return;
     }
     let gb = 1u64 << 30;

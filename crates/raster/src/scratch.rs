@@ -20,13 +20,13 @@ use std::sync::{Mutex, PoisonError};
 pub const MIN_POOLED_BYTES: usize = 64 * 1024;
 /// Default cap on the bytes the pool retains: about the working set of a 36 MP filter (tiles,
 /// halo images and result bands); a browser's wasm heap never shrinks, so there it is small.
-pub const DEFAULT_BUDGET: usize = if cfg!(target_arch = "wasm32") { 256 << 20 } else { 2 << 30 };
+pub const DEFAULT_BUDGET: usize = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 256 << 20 } else { 2 << 30 };
 
 /// Pooled bytes a miss never evicts. A filter's output tiles are all misses (the old tiles stay
 /// in the undo history); evicting every byte they need also dropped the scratch planes the next
 /// tile reuses. On a 36 MP Gaussian Blur with the trim threshold set, 256 MiB keeps the timings
 /// at glibc's defaults (128 MiB: r 40 ~17% slower) for ~10% more peak memory (0: ~20% slower).
-pub const DEFAULT_MISS_FLOOR: usize = if cfg!(target_arch = "wasm32") { 64 << 20 } else { 256 << 20 };
+pub const DEFAULT_MISS_FLOOR: usize = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 64 << 20 } else { 256 << 20 };
 
 static BUDGET: AtomicUsize = AtomicUsize::new(DEFAULT_BUDGET);
 static MISS_FLOOR: AtomicUsize = AtomicUsize::new(DEFAULT_MISS_FLOOR);
@@ -40,7 +40,7 @@ pub const IDLE_RELEASE_SECS: u64 = 2;
 /// Starts the idle-release thread once (off wasm, where there are threads). If the thread
 /// can't be spawned the pool still works; it is then released only by [`release`].
 fn start_idle_release() {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static STARTED: std::sync::Once = std::sync::Once::new();
         STARTED.call_once(|| {

@@ -29,7 +29,7 @@ impl PhotocraftApp {
 
     /// Wait out the rest of [`Self::min_frame_ms`] since the last frame started.
     fn cap_frame_rate(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(min) = self.min_frame_ms.filter(|m| m.is_finite() && *m > 0.0) {
             let wait = min.min(100.0) - (gpu_canvas::now_ms() - self.last_frame_start_ms);
             if wait > 0.0 {
@@ -80,9 +80,9 @@ impl PhotocraftApp {
         }
         crate::memory_warning::tick(self, now);
         self.check_gpu(ctx);
-        #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
+        #[cfg(all(debug_assertions, not(all(target_arch = "wasm32", target_os = "unknown"))))]
         let _ = self.live_tokens.poll(ctx, &self.ui.theme);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.drain_control(ctx);
         view_cmds::leave_full_screen_without_document(self);
         // A box drag that ended without a release reaching the Type tool keeps its box, before
@@ -97,7 +97,7 @@ impl PhotocraftApp {
         transform_tool::end_if_left(self);
         prefs_ui::tick(self, ctx, std::time::Instant::now());
         updates_ui::tick(self);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         crate::text::installed_fonts::tick(self, ctx);
         monitor_status::poll_frame(self, ctx, frame);
         // Control requests and persisted preferences can change the language in this frame.
@@ -115,7 +115,7 @@ impl PhotocraftApp {
         // shortcuts see Esc).
         if !screen_picker::tick(self, ctx) {
             jobs_ui::tick(self, ctx);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             crate::dialogs::filter_preview_worker::discard_closed(self);
             // `fired` and `delivered` come only from the runtime's last pass, so a hidden logic
             // tick finds them taken.
@@ -138,9 +138,9 @@ impl PhotocraftApp {
         // while files hover.
         crate::file_open::log_drag_over(ctx, ctx.input(|i| i.raw.hovered_files.len()));
         self.place_next_dropped(ctx);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let capture_unissued = self.poll_captures(ctx);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let capture_unissued = false;
         // A hidden host runs no UI pass: a queued (or re-queued) capture asks for one. An issued
         // capture's own `Screenshot` command forces its paint; asking again would spin a hidden
@@ -156,7 +156,7 @@ impl PhotocraftApp {
         let ctx = ui.ctx().clone();
         // A real UI pass, not a hidden `run_logic` tick, which leaves these input values stale:
         // only this phase counts toward settling.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.note_capture_pass(&ctx);
         // A pass whose input carries an injected step acts for the automation client.
         self.automation_input = WindowHost::of(&ctx).injected_pass();
@@ -170,7 +170,7 @@ impl PhotocraftApp {
         self.ui_body(ui);
         // What an injected step changed is the target of the rest of its request: only a change
         // between passes withdraws queued input (`withdraw_stale_input`).
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if self.input_queued_for.is_some() && WindowHost::of(&ctx).injected_pass() {
             self.input_queued_for = Some(self.input_target());
         }
@@ -191,7 +191,7 @@ impl PhotocraftApp {
         self.finish_frame(&ctx, ui_ms);
         // The window host injects one step per pass and asks for the next pass itself; once it has
         // run every step, the replies waiting on them are answered.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.poll_input(&ctx);
         // A menu or dialog can start a filter after `jobs_ui::tick` ran in this frame. Keep
         // polling it even when the platform would otherwise put the event loop to sleep.
@@ -200,12 +200,12 @@ impl PhotocraftApp {
         // answers first, then the dialog's reply is applied once for the pass. The framework's
         // dialog service delivers every reply, the web's async completion included.
         // PLAN: `pump_files` is written by top-w28 (and `Services::files` by dialogs-w59); it does not exist yet.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.pump_files(frame);
         self.poll_file_dialog();
         // Issue any due `ui.screenshot` now that this pass's state is settled: a queued request
         // that has waited its passes and animation delay captures exactly this frame.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.issue_captures(&ctx);
         // Last, after everything drawn this frame: a lost window device can't draw it (#3438).
         gpu_status::check_window(self, &ctx);

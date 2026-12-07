@@ -39,13 +39,13 @@ pub const DEFAULT_MAX_STAGING_BYTES: usize = 32 << 20;
 pub const READBACK_WAIT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// Blocking readback of a composite (native tests and tools).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn render_to_vec(comp: &mut Compositor, device: &wgpu::Device, queue: &wgpu::Queue, doc: &Document, rect: Rect) -> Result<Vec<[f32; 4]>, Unsupported> {
     render_to_vec_stats(comp, device, queue, doc, rect).map(|(v, _)| v)
 }
 
 /// [`render_to_vec`] plus the render's [`Stats`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn render_to_vec_stats(
     comp: &mut Compositor,
     device: &wgpu::Device,
@@ -108,7 +108,7 @@ pub fn render_to_vec_stats(
 
 /// Wait for submitted readback work in short slices, checking `ctl` between them and keeping the
 /// overall `timeout`. A slice timeout means the work is still running, not that the device failed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn poll_wait_cancellable<E>(device: &wgpu::Device, timeout: std::time::Duration, ctl: &Interrupt<'_>) -> Result<(), ReadbackError<E>> {
     const SLICE: std::time::Duration = std::time::Duration::from_millis(100);
     let start = std::time::Instant::now();
@@ -138,7 +138,7 @@ fn poll_wait_cancellable<E>(device: &wgpu::Device, timeout: std::time::Duration,
 /// Binds staging buffer memory to at most `max_staging_bytes`, mapping and transferring
 /// one band of rows at a time, so arbitrarily large documents can be exported without
 /// unbounded staging allocation. `ctl` cancels the wait between bounded poll slices.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(clippy::too_many_arguments)]
 pub fn render_bands<E>(
     comp: &mut Compositor,

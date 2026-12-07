@@ -5,12 +5,12 @@
 //! the version of that picture, and what each action does.
 
 use std::collections::HashMap;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft::ui::primitives::{LoadedPicture, ThumbJob};
 use craft::ui::primitives::{Revision, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails};
 use craft::ui::shell::{RecentFile, StartAction, ThumbKey};
@@ -20,9 +20,9 @@ use crate::PhotocraftApp;
 
 /// Minimum time between two live-document thumbnail compositions for the same path: composing runs on the UI
 /// thread, so an edited document's preview moves at most once per interval.
-#[cfg(all(not(target_arch = "wasm32"), not(test)))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), not(test)))]
 const OPEN_DOC_REGEN_INTERVAL: std::time::Duration = std::time::Duration::from_millis(500);
-#[cfg(all(not(target_arch = "wasm32"), test))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), test))]
 const OPEN_DOC_REGEN_INTERVAL: std::time::Duration = std::time::Duration::from_millis(50);
 
 /// How long a stat of a file on disk stays valid: frames in between never touch the disk.
@@ -31,13 +31,13 @@ const RECHECK_INTERVAL: std::time::Duration = std::time::Duration::from_secs(3);
 #[cfg(test)]
 const RECHECK_INTERVAL: std::time::Duration = std::time::Duration::from_millis(10);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn load_thumbnail_catching_panic(load: impl FnOnce() -> Option<ColorImage>) -> Option<ColorImage> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(load)).ok().flatten()
 }
 
 /// What a disk file looked like at its last stat: its modified time and size, or `None` when it was missing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct DiskStamp {
     seen: Option<(Option<std::time::SystemTime>, u64)>,
     checked: std::time::Instant,
@@ -49,17 +49,17 @@ struct Stamp {
     /// Bumped by `invalidate` and `clear`: a new generation is a new revision, so the picture is made again.
     generation: u64,
     /// The open document's revision the preview follows, and when it last moved.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     open: Option<(u64, std::time::Instant)>,
     /// The last stat of the file on disk.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     disk: Option<DiskStamp>,
 }
 
 impl Stamp {
     /// The document revision the preview follows: the document's own, but moving at most once per
     /// `OPEN_DOC_REGEN_INTERVAL`. While it is held a repaint is scheduled, so the last revision is still picked up.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn held_revision(&mut self, revision: u64, ctx: &egui::Context) -> u64 {
         let now = std::time::Instant::now();
         match self.open {
@@ -75,14 +75,14 @@ impl Stamp {
         }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn held_revision(&mut self, revision: u64, _ctx: &egui::Context) -> u64 {
         revision
     }
 
     /// The revision of the file on disk, statted again only when the window gained focus or the last stat is older
     /// than `recheck`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn disk_revision(&mut self, path: &str, focus_gained: bool, recheck: std::time::Duration) -> Revision {
         let due = focus_gained || self.disk.as_ref().is_none_or(|d| d.checked.elapsed() >= recheck);
         if due {
@@ -96,7 +96,7 @@ impl Stamp {
     }
 
     /// The web has no files to stat: the picture only follows its generation.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn disk_revision(&mut self, _path: &str, _focus_gained: bool, _recheck: std::time::Duration) -> Revision {
         Revision::of(&(self.generation, "web"))
     }
@@ -190,7 +190,7 @@ impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
         }
         // The size comes from the stat the revision was made from: the job decodes the file that stat saw. A missing
         // file has none, and the web has no files to decode.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(len) = lock(self.cache).stamps.get(&*path).and_then(|s| s.disk.as_ref()).and_then(|d| d.seen).map(|(_, len)| len) {
             let path = path.into_owned();
             let job: ThumbJob = Box::new(move |_cancel| {
@@ -251,7 +251,7 @@ fn paths_match(a: &str, b: &str) -> bool {
 }
 
 /// Downscale an RGBA8 buffer to fit within `max_dim` on its longest side.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn downsample_rgba(w: u32, h: u32, src_data: &[u8], max_dim: u32) -> Option<ColorImage> {
     if w == 0 || h == 0 || src_data.len() != (w as usize) * (h as usize) * 4 {
         return None;
@@ -292,7 +292,7 @@ fn downsample_rgba(w: u32, h: u32, src_data: &[u8], max_dim: u32) -> Option<Colo
 /// the layer records, channel data, or multi-gigabyte merged payload. If no embedded thumbnail
 /// exists, fallback composite decoding is only permitted if header dimensions are <= 2048x2048
 /// and the total file size on disk is <= 64 MB.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_psd_thumbnail_bounded(path: &Path, file_len: u64) -> Option<ColorImage> {
     use std::fs::File;
     use std::io::{Read, Seek, SeekFrom};
@@ -401,7 +401,7 @@ fn read_psd_thumbnail_bounded(path: &Path, file_len: u64) -> Option<ColorImage> 
 }
 
 /// Load thumbnail image with bounded streaming I/O and strict size limits.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage> {
     let std_path = Path::new(path);
     let ext = std_path.extension().and_then(|e| e.to_str()).unwrap_or("");
@@ -482,7 +482,7 @@ mod tests {
     use super::*;
     use photocraft_engine::color_cmds::ColorExt;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn panicking_thumbnail_load_returns_no_preview() {
         let loaded = load_thumbnail_catching_panic(|| panic!("simulated decoder panic"));
@@ -490,7 +490,7 @@ mod tests {
     }
 
     /// Drive the real Home source and store with one explicitly completed background lane.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn recent_thumbnail_pass(app: &PhotocraftApp, frames: &mut craft::ui::testing::Frames, key: &ThumbKey) -> craft::ui::primitives::TextureState {
         let ctx = app.ctx().clone();
         let mut state = None;
@@ -500,7 +500,7 @@ mod tests {
         state.expect("the Home thumbnail caller ran")
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn manual_recent_thumbnails(app: &PhotocraftApp) -> (craft::ui::testing::Frames, std::sync::Arc<craft::host::ManualJobs>) {
         let ctx = app.ctx().clone();
         let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
@@ -511,7 +511,7 @@ mod tests {
         (frames, jobs)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn assert_recent_picture(frames: &mut craft::ui::testing::Frames, state: craft::ui::primitives::TextureState, rgba: [u8; 4]) {
         let craft::ui::primitives::TextureState::Ready(texture) = state else { panic!("the completed decoder must supply a ready picture") };
         assert_eq!((texture.size.width, texture.size.height), (4, 4));
@@ -524,7 +524,7 @@ mod tests {
         paint.textures_delta.clear();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_loads_in_background_when_background_jobs_enabled() {
         let dir = tempfile::tempdir().unwrap();
@@ -546,7 +546,7 @@ mod tests {
         assert!(thumbnails(app.ctx()).shutdown(std::time::Duration::from_secs(2)), "the completed loader has no running work");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_discards_background_result_if_invalidated_while_loading() {
         let dir = tempfile::tempdir().unwrap();
@@ -587,14 +587,14 @@ mod tests {
     }
 
     /// The thumbnail source of a fresh pass over `app`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn revision_of(app: &PhotocraftApp, path: &str) -> Revision {
         let ctx = app.ctx().clone();
         source(app, &ctx).revision(&ThumbKey::Recent(PathBuf::from(path)), &ThumbRequest::for_cell(64.0, 1.0))
     }
 
     /// An app with a 64 x 64 document open at `path`, at document revision 0.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn app_with_open_document(path: &str) -> Box<PhotocraftApp> {
         use photocraft_doc::{ColorMode, Document, SampleType, Size};
 
@@ -609,7 +609,7 @@ mod tests {
         app
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn set_document_revision(app: &mut PhotocraftApp, revision: u64) {
         if let Some(st) = app.session.active_mut() {
             st.revision = revision;
@@ -617,13 +617,13 @@ mod tests {
     }
 
     /// A 4 x 4 PNG of one colour.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn flat_png(rgba: [u8; 4]) -> Vec<u8> {
         let img = photocraft_codecs::Image::from_raw(4, 4, photocraft_codecs::ChannelLayout::Rgba, photocraft_codecs::SampleType::U8, rgba.repeat(16)).unwrap();
         photocraft_codecs::encode(&img, photocraft_codecs::Format::Png, &photocraft_codecs::EncodeOptions::default()).unwrap()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_updates_when_open_document_revision_changes() {
         let path = "/tmp/photocraft-test/open_doc.psd";
@@ -638,7 +638,7 @@ mod tests {
         assert_eq!(second, revision_of(&app, path), "the same document revision keeps its revision");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn open_document_thumbnail_regeneration_is_rate_limited() {
         let path = "/tmp/photocraft-test/open_doc_throttle.psd";
@@ -659,7 +659,7 @@ mod tests {
         assert_eq!(revision_of(&app, path), latest, "a new edit right after the move is held again");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_regenerates_when_disk_file_changes() {
         let temp_dir = std::env::temp_dir().join(format!("photocraft_thumb_test_{}", std::process::id()));
@@ -688,7 +688,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_recheck_interval_avoids_per_frame_disk_io() {
         let temp_dir = std::env::temp_dir().join(format!("photocraft_fast_thumb_test_{}", std::process::id()));
@@ -716,7 +716,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_skips_composite_for_oversized_psd_without_preview() {
         let temp_dir = std::env::temp_dir().join(format!("craft_psd_bound_test_{}", std::process::id()));
@@ -751,7 +751,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_skips_composite_for_high_channel_psd_without_preview() {
         let temp_dir = std::env::temp_dir().join(format!("craft_psd_channels_test_{}", std::process::id()));
@@ -782,7 +782,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_extracts_embedded_preview_from_large_psd_without_reading_payload() {
         let temp_dir = std::env::temp_dir().join(format!("craft_psd_large_preview_test_{}", std::process::id()));
@@ -834,7 +834,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_skips_flat_image_larger_than_4k_dimensions() {
         let temp_dir = std::env::temp_dir().join(format!("photocraft_huge_img_test_{}", std::process::id()));
@@ -854,7 +854,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn recent_thumbnail_skips_oversized_thumb_in_pcraft_dir() {
         let temp_dir = std::env::temp_dir().join(format!("photocraft_oversized_pcraft_test_{}.pcraft", std::process::id()));

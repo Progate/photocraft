@@ -332,7 +332,7 @@ impl JobCtx {
         self.shared.batch_preview.lock().unwrap_or_else(PoisonError::into_inner).clone()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn finish_work(&self) {
         self.shared.state.fetch_or(WORK_FINISHED, Ordering::Release);
     }
@@ -534,7 +534,7 @@ struct Running {
     rx: Option<std::sync::mpsc::Receiver<Result<Payload>>>,
     stepper: Option<Stepper>,
     apply: Option<Apply>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     handle: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -588,7 +588,7 @@ impl Running {
 }
 
 /// A cancelled job's worker that may still be unwinding.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Draining {
     handle: std::thread::JoinHandle<()>,
     doc: Option<DocId>,
@@ -597,7 +597,7 @@ struct Draining {
     release: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn reap_draining(draining: &mut Vec<Draining>) -> bool {
     let mut release = false;
     draining.retain(|d| {
@@ -621,7 +621,7 @@ pub struct Jobs {
     /// The last few ended jobs, for `jobs.list`.
     recent: Vec<JobInfo>,
     /// Workers of cancelled jobs that may still be unwinding (native).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     draining: Vec<Draining>,
     /// The context inline job work runs under (see [`Session::set_inline_job_ctx`]).
     inline: Option<JobCtx>,
@@ -644,10 +644,10 @@ impl Default for Jobs {
             running: Vec::new(),
             events: Vec::new(),
             recent: Vec::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             draining: Vec::new(),
             inline: None,
-            cooperative: cfg!(target_arch = "wasm32"),
+            cooperative: cfg!(all(target_arch = "wasm32", target_os = "unknown")),
             step_budget: STEP_BUDGET,
         }
     }
@@ -656,7 +656,7 @@ impl Default for Jobs {
 impl Jobs {
     /// Does a job started now run on a worker thread? (Not inline, and not stepped on this thread.)
     fn threaded(&self) -> bool {
-        self.spawn && !self.cooperative && !cfg!(target_arch = "wasm32")
+        self.spawn && !self.cooperative && !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
     }
 }
 
@@ -699,7 +699,7 @@ fn independent_of_document(id: &str) -> bool {
 /// handle before decoding and again when the memory preflight pauses for approval, so the
 /// document opened is the approved file even if the path is replaced meanwhile. `opened` receives
 /// the handle's identity as soon as it is known, including when the import stops for approval.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn import_path(
     name: &str,
     path: &str,
@@ -718,7 +718,7 @@ fn import_path(
     photocraft_io::import_file_for_open_verified(name, std::path::Path::new(path), expected, opts, ctl, opened)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn import_path(
     _: &str,
     path: &str,
@@ -768,7 +768,7 @@ pub fn run<T: Send + 'static>(
     }
     let mut job = new_job(s, label, lock_document, authorization, document.clone(), apply)?;
     let (tx, rx) = std::sync::mpsc::channel::<Result<Payload>>();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let wctx = job.ctx.clone();
         let label_w = label.to_string();
@@ -785,7 +785,7 @@ pub fn run<T: Send + 'static>(
         });
         job.handle = Some(spawned.map_err(|e| EngineError::Other(format!("could not start a background job: {e}")))?);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         // Unreachable (wasm runs inline above); keep the types used.
         drop((work, tx));
@@ -840,10 +840,10 @@ fn new_job<T: Send + 'static>(
     if s.jobs.pending.is_some() {
         return Err(EngineError::Other(format!("`{label}` started a second background job in one command")));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     s.reap_draining_jobs();
     let admitted = s.jobs.running.len();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let admitted = admitted.saturating_add(s.jobs.draining.len());
     if admitted >= MAX_BACKGROUND_JOBS {
         return Err(EngineError::Other(format!(
@@ -884,7 +884,7 @@ fn new_job<T: Send + 'static>(
         rx: None,
         stepper: None,
         apply: Some(erased),
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         handle: None,
     })
 }
@@ -1543,12 +1543,12 @@ impl Session {
                 None => i += 1,
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.reap_draining_jobs();
         std::mem::take(&mut self.jobs.events)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn reap_draining_jobs(&mut self) {
         if reap_draining(&mut self.jobs.draining) {
             photocraft_raster::scratch::release();
@@ -1609,7 +1609,7 @@ impl Session {
         }
         let job = self.jobs.running.remove(i);
         self.end_job(&job, JobOutcome::Cancelled);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(handle) = job.handle {
             self.jobs.draining.push(Draining { handle, doc: job.doc, release: false });
         }
@@ -1692,7 +1692,7 @@ impl Session {
     /// Wait for background workers of cancelled jobs to exit (tests and benchmarks measure
     /// cancel latency with it). Native only; returns at once on wasm.
     pub fn join_cancelled_jobs(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let mut release = false;
             for d in self.jobs.draining.drain(..) {
@@ -1720,7 +1720,7 @@ impl Session {
         let ids: Vec<JobId> = self.jobs.running.iter().filter(|r| r.doc == Some(doc)).map(|r| r.id).collect();
         let report = self.cancel_each(ids);
         // Workers cancelled now, or earlier and still unwinding, hold the closing document.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         for d in self.jobs.draining.iter_mut().filter(|d| d.doc == Some(doc)) {
             d.release = true;
         }

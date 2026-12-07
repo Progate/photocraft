@@ -4,7 +4,7 @@
 //! PostScript-name lookup for PSD import.
 
 use std::collections::HashMap;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock};
@@ -219,16 +219,16 @@ pub struct FontDb {
     /// This is the shared engine's database: registrations also move [`shared_generation`].
     shared: bool,
     /// The installed font files registered, by canonical path.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     installed: HashSet<std::path::PathBuf>,
     /// The [`Catalog::generation`] the installed fonts were last read at.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     catalog_seen: u64,
 }
 
 /// Installed fonts the [`catalog`] lists that a [`FontDb`] hasn't registered yet
 /// ([`FontDb::installed_update`]), for [`FontDb::apply_installed`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct InstalledUpdate {
     generation: u64,
     /// (canonical path, path) of each new file.
@@ -260,9 +260,9 @@ impl FontDb {
             traits_cache: HashMap::new(),
             face_aliases: HashMap::new(),
             shared: false,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             installed: HashSet::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             catalog_seen: 0,
         };
         for (_, bytes) in BUNDLED {
@@ -299,7 +299,7 @@ impl FontDb {
             return;
         }
         self.system_loaded = true;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // PingFang (the macOS Chinese UI font) lives outside the font folders: the Catalog
             // lists it only once added, so the picker shows it too.
@@ -313,7 +313,7 @@ impl FontDb {
     }
 
     /// Registers the installed fonts of `catalog` (waits for its first scan).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn load_installed(&mut self, catalog: &Catalog) {
         // After the first scan, so the faces read below are of this generation or newer.
         let _ = catalog.faces();
@@ -333,7 +333,7 @@ impl FontDb {
     }
 
     /// Registers `faces` (faces without a file) from the bytes `catalog` loads, each blob once.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn register_unfiled<'a>(&mut self, catalog: &Catalog, faces: impl Iterator<Item = &'a craft_font_catalog::FaceInfo>) {
         let mut loaded = Vec::new();
         let mut seen = HashSet::new();
@@ -351,12 +351,12 @@ impl FontDb {
     /// launcher installed while the app runs), or `None` when it has none or never read them.
     /// Fonts removed from the system stay registered until the next start; their families are in
     /// [`InstalledUpdate::families`] all the same.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn installed_update(&self) -> Option<InstalledUpdate> {
         self.installed_update_in(installed_catalog())
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn installed_update_in(&self, catalog: &Catalog) -> Option<InstalledUpdate> {
         if !self.system_loaded || catalog.generation() == self.catalog_seen {
             return None;
@@ -403,12 +403,12 @@ impl FontDb {
     }
 
     /// Registers what [`Self::installed_update`] found.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn apply_installed(&mut self, update: InstalledUpdate) {
         self.apply_installed_in(installed_catalog(), update);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn apply_installed_in(&mut self, catalog: &Catalog, update: InstalledUpdate) {
         self.catalog_seen = self.catalog_seen.max(update.generation);
         if update.files.is_empty() && update.unfiled.is_empty() {
@@ -1051,7 +1051,7 @@ pub fn installed_catalog() -> &'static Arc<Catalog> {
 /// background thread, and a poll of the suite's font store, so a family the launcher installs
 /// shows while the app runs. `wake` runs on a worker thread after a family was added, removed or
 /// changed; the app then finds the update with [`FontDb::installed_update`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn start_catalog(wake: impl Fn() + Send + Sync + 'static) {
     use craft_font_catalog::app::{self, AppFonts};
     app::start(AppFonts { on_change: Some(Arc::new(move |_: &Catalog| wake())), ..AppFonts::default() });
@@ -1059,7 +1059,7 @@ pub fn start_catalog(wake: impl Fn() + Send + Sync + 'static) {
 
 /// For a window's activation once [`start_catalog`] ran: checks the font folders for changes on
 /// a worker thread, without blocking.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn catalog_activated() {
     craft_font_catalog::app::on_activated();
 }
@@ -1075,7 +1075,7 @@ fn is_private_font_path(path: &std::path::Path) -> bool {
 }
 
 /// Whether `face` comes from the machine's own fonts (not a served, embedded or bundled one).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_installed_face(face: &craft_font_catalog::FaceInfo) -> bool {
     matches!(face.source, Source::System | Source::Store | Source::App)
 }
@@ -1083,14 +1083,14 @@ fn is_installed_face(face: &craft_font_catalog::FaceInfo) -> bool {
 /// The installed font files of the [`installed_catalog`] (waits for its first scan), each once by canonical
 /// path, in the Catalog's order, without the macOS private UI fonts. The one selection every
 /// consumer of the installed fonts (the shaper, the script fallbacks, the SVG renderer) uses.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn installed_font_files() -> Vec<std::path::PathBuf> {
     new_font_files(installed_catalog().faces().iter().filter(|f| is_installed_face(f)), &mut HashSet::new())
 }
 
 /// The files of `faces` whose canonical path isn't in `seen` yet (each added to it), in order,
 /// without the macOS private UI fonts.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn new_font_files<'a>(faces: impl Iterator<Item = &'a craft_font_catalog::FaceInfo>, seen: &mut HashSet<std::path::PathBuf>) -> Vec<std::path::PathBuf> {
     let mut files = Vec::new();
     for face in faces {
@@ -1127,11 +1127,11 @@ pub fn is_hidden_family(name: &str) -> bool {
     name.starts_with('.')
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     /// A family the launcher installs into the font store while the app runs reaches the database
     /// once the catalog's generation moves, and no file registers twice.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_family_installed_into_the_store_reaches_the_database() {
         use craft_font_catalog::{FontEnv, Os};

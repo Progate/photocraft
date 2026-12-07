@@ -1,6 +1,6 @@
 use super::open::{open, open_smart_filter};
 use super::{LayerId, PhotocraftApp, Value, describe};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::{dismiss, take_with};
 
 /// The menu id of the RAW Develop workspace.
@@ -8,9 +8,9 @@ const ID: &str = "filter.cameraRaw";
 
 /// Menu / control-channel entry point. `None` when the call isn't for this dialog.
 pub fn menu(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Result<Value, String>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let request = workspace_request;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let request = browser_workspace_request;
     menu_with_workspace_request(app, ctx, id, params, request)
 }
@@ -46,13 +46,13 @@ fn menu_with_workspace_request(
     request(app, ctx, params)
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn browser_workspace_request(_app: &mut PhotocraftApp, _ctx: &egui::Context, params: &Value) -> Option<Result<Value, String>> {
     // A workspace control must never fall through to an engine edit with default parameters.
     params.get("ui").map(|_| Err("Workspace controls are unavailable in the browser".into()))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn workspace_request(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -> Option<Result<Value, String>> {
     let ui = params.get("ui")?;
     app.raw_reply = None;

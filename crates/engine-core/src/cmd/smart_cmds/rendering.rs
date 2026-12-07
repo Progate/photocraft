@@ -442,7 +442,7 @@ pub struct WarningRenderSources<'a> {
 
 impl<'a> WarningRenderSources<'a> {
     pub fn new(document: &'a Document) -> Self {
-        Self { document, srgb: None, entries: VecDeque::new(), budget: if cfg!(target_arch = "wasm32") { 128 << 20 } else { 384 << 20 }, limit: 32, bytes: 0 }
+        Self { document, srgb: None, entries: VecDeque::new(), budget: if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 128 << 20 } else { 384 << 20 }, limit: 32, bytes: 0 }
     }
 
     #[cfg(test)]

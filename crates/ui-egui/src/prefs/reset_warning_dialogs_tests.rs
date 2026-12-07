@@ -113,7 +113,7 @@ fn confirmation_resets_only_known_warnings_and_persists_even_if_preferences_is_c
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn automation_can_reset_warnings_without_opening_a_dialog_or_recording_an_action_step() -> Result<(), String> {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());

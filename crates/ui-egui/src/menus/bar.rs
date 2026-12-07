@@ -50,6 +50,6 @@ pub(crate) fn help_entries(app: &mut PhotocraftApp, ctx: &egui::Context) -> Vec<
     model.source().help_entries(items::target(ctx), &options)
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "layer_from_background_access_key_tests.rs"]
 mod layer_from_background_access_key_tests;

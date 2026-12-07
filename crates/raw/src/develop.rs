@@ -1139,9 +1139,9 @@ mod tests {
 
     /// `f` on a pool of `n` threads (the browser builds have none).
     fn with_threads<R: Send>(n: usize, f: impl FnOnce() -> R + Send) -> R {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         return rayon::ThreadPoolBuilder::new().num_threads(n).build().unwrap().install(f);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = n;
             f()
@@ -1312,7 +1312,7 @@ mod tests {
     }
 
     // `with_threads` cannot size a pool on wasm32.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_rebuild_budget_counts_the_ahd_tiles_of_every_worker() {
         // Enough for the rebuild when one worker runs the AHD tiles; 16 workers each hold a tile's

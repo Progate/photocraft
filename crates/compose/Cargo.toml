@@ -15,7 +15,7 @@ photocraft-doc = { workspace = true }
 photocraft-vector = { workspace = true }
 craft-cms = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rayon = { workspace = true }
 
 [dev-dependencies]

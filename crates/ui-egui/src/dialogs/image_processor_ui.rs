@@ -146,7 +146,7 @@ fn pick_settings(app: &mut PhotocraftApp, id: DialogId, action: SettingsAction) 
 fn load_settings(app: &mut PhotocraftApp, id: DialogId, picked: Picked) -> Result<Value, String> {
     let bytes = match picked {
         Picked::Contents(files) => files.into_iter().next().map(|(_, bytes)| bytes).ok_or(crate::file_dialog::CANCELLED)?,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         Picked::Paths(paths) => {
             let path = paths.first().ok_or(crate::file_dialog::CANCELLED)?;
             photocraft_format::read_file_limited(path, settings::MAX_BYTES as u64).map_err(|error| format!("{}: {error}", path.display()))?

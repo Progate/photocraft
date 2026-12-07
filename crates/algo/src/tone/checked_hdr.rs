@@ -40,7 +40,7 @@ fn check(ctl: &Interrupt<'_>) -> Result<(), Error> {
 /// Process disjoint chunks in parallel only on sufficiently large native workloads; preserve chunk offsets and the
 /// serial wasm path.
 fn independent_chunks<T: Send>(values: &mut [T], f: impl Fn(usize, &mut [T]) -> Result<(), Error> + Sync + Send) -> Result<(), Error> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if values.len() >= 65_536 {
         use rayon::prelude::*;
         return values.par_chunks_mut(2048).enumerate().try_for_each(|(i, q)| f(i * 2048, q));

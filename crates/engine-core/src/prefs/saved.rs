@@ -162,7 +162,7 @@ pub const LEGACY_PREFS_FILE: &str = "preferences.json";
 
 /// The settings store's options for the folder `dir` (in memory without one): `config.toml` there, importing
 /// [`LEGACY_PREFS_FILE`] through [`parse_legacy_prefs`] while there is none.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn store_options(dir: Option<&std::path::Path>) -> craft::settings::OpenOptions<SavedPrefs> {
     let location = dir.map_or(craft::settings::Location::Memory, |dir| craft::settings::Location::Dir(dir.to_path_buf()));
     let legacy = dir.map(|dir| craft::settings::LegacyFile { paths: vec![dir.join(LEGACY_PREFS_FILE)], parse: parse_legacy_slots }).into_iter().collect();
@@ -172,7 +172,7 @@ pub fn store_options(dir: Option<&std::path::Path>) -> craft::settings::OpenOpti
 /// The preferences saved in `dir` as the app's settings store loads them, read without opening the store
 /// (`craft::settings::SettingsStore::read`, which writes nothing): the launch reads before the window opens and
 /// `photocraft-cli mcp`. Defaults without a folder.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn read_saved(dir: Option<&std::path::Path>) -> SavedPrefs {
     craft::settings::SettingsStore::read(&store_options(dir)).0
 }
@@ -183,7 +183,7 @@ pub fn read_saved(dir: Option<&std::path::Path>) -> SavedPrefs {
 /// next save, and as the left-out libraries are then in neither this store's base nor its value,
 /// that save leaves alone a library another instance changed meanwhile, whenever it saved.
 /// Returns whether the form differed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn settle_loaded(store: &mut craft::settings::SettingsStore<SavedPrefs>, session: &Session) -> bool {
     let presets = session.saved_prefs().presets;
     store.update_loaded(|p| p.presets = presets)

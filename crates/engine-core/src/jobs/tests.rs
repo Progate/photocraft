@@ -751,7 +751,7 @@ fn cancelled_batch_job_returns_its_partial_result() {
     assert!(matches!(s.wait_job(id), Err(EngineError::Cancelled)));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn programmatic_cancel_wakes_a_batch_waiting_for_the_desktop_decision() {
     let mut s = crate::session();
@@ -839,7 +839,7 @@ fn cancel_all_counts_an_accepted_batch_cancellation() {
     assert!(matches!(wait_event(&mut s, id).outcome, JobOutcome::Done(_)));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_finished_batch_worker_rejects_late_cancellation() {
     let mut s = crate::session();
@@ -1392,7 +1392,7 @@ fn a_cooperative_session_runs_other_commands_inline() {
 fn stepped_work_without_cooperation_runs_on_a_worker_or_inline() {
     // A worker thread, when started in the background.
     let mut s = session(8, 8);
-    assert!(!s.cooperative_jobs() || cfg!(target_arch = "wasm32"));
+    assert!(!s.cooperative_jobs() || cfg!(all(target_arch = "wasm32", target_os = "unknown")));
     let (id, probe) = start_counting(&mut s, 4, true);
     let e = wait_event(&mut s, id);
     assert_eq!(e.outcome, JobOutcome::Done(json!({"steps": 4})));
@@ -1424,7 +1424,7 @@ fn an_inline_stepped_job_stops_when_cancelled() {
     assert!(probe.calls.load(Ordering::Relaxed) <= 1);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn background_admission_counts_cancelled_workers_until_they_finish() {
     // Dropping the senders releases every worker even if an assertion unwinds.
@@ -1464,7 +1464,7 @@ fn background_admission_counts_cancelled_workers_until_they_finish() {
     assert_eq!(s.wait_job(id).unwrap(), json!("resumed"));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn reaping_finished_workers_preserves_the_release_request() {
     let (tx, rx) = std::sync::mpsc::channel::<()>();
@@ -1603,7 +1603,7 @@ fn an_open_reports_a_typed_hard_budget_refusal() {
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_job_keeps_its_typed_error_for_wait_and_events() {
     let mut s = crate::session();

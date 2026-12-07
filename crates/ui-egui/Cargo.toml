@@ -45,7 +45,9 @@ craft-psd = { workspace = true }
 # here so this crate builds on its own (`cargo test -p photocraft-ui-egui`) and in the browser build.
 egui = { workspace = true, features = ["serde"] }
 egui_extras = { version = "0.37", default-features = false, features = ["svg"] }
-eframe = { workspace = true, features = ["wgpu", "accesskit", "clipboard"] }
+# BrowserOS (`wasm32-browseros-linux-musl`) has no wgpu backend: the canvas draws on the CPU path there, so eframe
+# comes without wgpu's default backends (`wgpu_no_default_features` keeps `eframe::wgpu` and `egui_wgpu` for the types).
+eframe = { workspace = true, features = ["wgpu_no_default_features", "accesskit", "clipboard"] }
 rustc-hash = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -58,7 +60,7 @@ roxmltree = "0.21"
 unicode-normalization = "0.1"
 web-time = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # `FilePanels::pump_with`: rfd's folder picker and file paths exist on native only. Agents in the
 # open window (`craft::automation::agents`: the link, the launcher's switch, the Agents page) too.
 craft = { workspace = true, features = ["dialogs", "update", "automation-agents"] }
@@ -69,6 +71,13 @@ sys-locale = "=0.3.2"
 # Installed RAM for the GPU memory budget (`gpu_canvas::physical_memory`) and the user's decimal
 # symbol (`i18n::decimal_separator`, a registry read): the safe binding the desktop app already
 # uses, pinned to the same version.
+# The file dialogs' parent window type on BrowserOS (`file_dialog.rs`); already linked through craft-dialogs.
+[target.'cfg(all(target_arch = "wasm32", not(target_os = "unknown")))'.dependencies]
+raw-window-handle = "0.6"
+
+[target.'cfg(not(target_vendor = "browseros"))'.dependencies]
+eframe = { workspace = true, features = ["wgpu"] }
+
 [target.'cfg(target_os = "windows")'.dependencies]
 winsafe = { version = "=0.0.29", default-features = false, features = ["kernel", "dxgi", "advapi", "user"] }
 # Share window on Windows (`dialogs/export_dialog.rs`, `share`). Pinned like winsafe above.

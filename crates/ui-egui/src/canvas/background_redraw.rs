@@ -26,7 +26,7 @@ use std::sync::{Arc, Weak};
 use photocraft_doc::{DocId, Document};
 use photocraft_engine::display_color::CanvasDisplay;
 use photocraft_geom::Rect;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use rayon::prelude::*;
 
 use crate::PhotocraftApp;
@@ -248,7 +248,7 @@ fn keep_cap(app: &PhotocraftApp, doc: DocId) -> u64 {
 
 /// Whether full CPU refreshes run in the background here.
 pub(crate) fn enabled(app: &PhotocraftApp) -> bool {
-    cfg!(not(target_arch = "wasm32")) && app.background_jobs
+    cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && app.background_jobs
 }
 
 /// `bounds` cut into `block`-sized blocks, row by row.
@@ -589,9 +589,9 @@ fn draw(
             return;
         }
         // Never reached in the browser ([`enabled`]); it only has to build there, without rayon.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let batch = batch.par_iter();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let batch = batch.iter();
         let pieces: Vec<Piece> = batch
             .map(|&block| Piece { block, texels: crate::gpu_canvas::display_texels(format, display, &photocraft_compose::render(doc, blocks[block])) })

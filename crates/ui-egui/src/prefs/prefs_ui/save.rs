@@ -30,7 +30,7 @@ pub fn tick(app: &mut PhotocraftApp, ctx: &egui::Context, now: Instant) {
     presets_store(app);
     sync_tooltips(app, ctx);
     app.sync_recent();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     super::agents::sync_agent_link(app, ctx);
     let save_at = store_preferences(app, now);
     let style = canvas_style(app);
@@ -44,14 +44,14 @@ pub fn tick(app: &mut PhotocraftApp, ctx: &egui::Context, now: Instant) {
     if let Some(at) = [save_at, app.autosave.deadline()].into_iter().flatten().min() {
         ctx.request_repaint_after(at.saturating_duration_since(now));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     link_updates(app, ctx);
     history_log(app);
 }
 
 /// Hands a changed preferences revision to the settings store (`now`: the store's change time;
 /// `None` reads the clock).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn hand_over(app: &mut PhotocraftApp, now: Option<Instant>) {
     let rev = app.session.prefs.rev();
     if rev == app.prefs_rt.saved_rev || app.services.settings.is_none() {
@@ -69,7 +69,7 @@ fn hand_over(app: &mut PhotocraftApp, now: Option<Instant>) {
 
 /// Saves the preferences through the store: hands over a change, ticks the store (its debounce and
 /// retry backoff), and reports a failed write once and its recovery. Returns when to tick again.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn store_preferences(app: &mut PhotocraftApp, now: Instant) -> Option<Instant> {
     hand_over(app, Some(now));
     let (store, _) = app.services.settings.as_mut()?;
@@ -91,7 +91,7 @@ fn store_preferences(app: &mut PhotocraftApp, now: Instant) -> Option<Instant> {
 
 /// The web build saves through `Services::save_prefs` (browser storage) until it opens its own
 /// settings store (FW-264): the whole document on every change, no retry.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn store_preferences(app: &mut PhotocraftApp, _now: Instant) -> Option<Instant> {
     let rev = app.session.prefs.rev();
     if rev == app.prefs_rt.saved_rev {
@@ -133,7 +133,7 @@ fn saved(app: &mut PhotocraftApp) {
 
 /// Write the preferences now, for choices that need the result immediately (recovery, "don't
 /// show again"). The change stays pending in the store, and is retried, when the write fails.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn save_preferences(app: &mut PhotocraftApp) -> Result<(), String> {
     hand_over(app, None);
     let Some((store, _)) = app.services.settings.as_mut() else { return Ok(()) };
@@ -149,7 +149,7 @@ pub(crate) fn save_preferences(app: &mut PhotocraftApp) -> Result<(), String> {
 }
 
 /// Write the preferences now (the web build's storage).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn save_preferences(app: &mut PhotocraftApp) -> Result<(), String> {
     let rev = app.session.prefs.rev();
     write_browser_preferences(app)?;
@@ -158,7 +158,7 @@ pub(crate) fn save_preferences(app: &mut PhotocraftApp) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_browser_preferences(app: &mut PhotocraftApp) -> Result<(), String> {
     let mut ours = app.session.prefs_value();
     let colors = ours.get("toolColors").cloned().unwrap_or_default();
@@ -176,7 +176,7 @@ fn write_browser_preferences(app: &mut PhotocraftApp) -> Result<(), String> {
 /// seconds, and as soon as the window comes back to the front (after saving in another app), stamp
 /// the active document's linked files on a worker thread and re-render the layers of the ones that
 /// changed ([`photocraft_engine::link_watch`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn link_updates(app: &mut PhotocraftApp, ctx: &egui::Context) {
     match app.session.poll_link_scan() {
         Some(Ok(r)) => {

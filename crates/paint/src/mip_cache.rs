@@ -196,7 +196,7 @@ mod tests {
         assert_eq!(active.levels, next.levels);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_poisoned_cache_remains_usable() {
         let cache = Arc::new(Mutex::new(MipCache::new(MAX_BYTES, MAX_ENTRIES)));
@@ -214,7 +214,7 @@ mod tests {
         assert!(Arc::ptr_eq(&first, &cached(&cache, &tip)));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn simultaneous_callers_publish_and_reuse_one_pyramid() {
         let cache = Arc::new(Mutex::new(MipCache::new(MAX_BYTES, MAX_ENTRIES)));

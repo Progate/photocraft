@@ -335,12 +335,12 @@ fn display_image(image: &egui::ColorImage, display: &photocraft_engine::display_
             *p = egui::Color32::from_rgba_unmultiplied(rgba[0], rgba[1], rgba[2], rgba[3]);
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         out.pixels.par_chunks_mut(4096).for_each(convert);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     out.pixels.chunks_mut(4096).for_each(convert);
     out
 }

@@ -394,12 +394,12 @@ pub(crate) fn reduce(surf: &Surface, r: Rect, k: u32) -> Surface {
         }
     };
     let mut data = vec![0.0f32; w * h * n];
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         data.par_chunks_mut(w * n).enumerate().for_each(|(j, out)| row(j, out));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     for (j, out) in data.chunks_mut(w * n).enumerate() {
         row(j, out);
     }

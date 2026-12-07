@@ -5,14 +5,14 @@ use std::sync::{Mutex, PoisonError};
 use crate::prefs::Preferences;
 
 /// A web session has no filesystem or memory-supervision thread.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[derive(Default)]
 pub(crate) struct Runtime;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) use native::Runtime;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native {
     use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError, Weak};
     use std::thread::JoinHandle;
@@ -226,12 +226,12 @@ pub(crate) struct Settings {
     percent: Option<u8>,
     absolute_mb: u32,
     /// The first enabled scratch disk.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     dir: Option<std::path::PathBuf>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     size_limit_mb: u32,
     /// The tile budget's override (`PHOTOCRAFT_TILE_BUDGET_MB`), when set.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     tile_override: Option<usize>,
 }
 
@@ -241,16 +241,16 @@ impl Settings {
             percent: prefs.performance.memory_usage_percent,
             // The web build's cap applies here too (effective_memory_usage_mb).
             absolute_mb: prefs.performance.effective_memory_usage_mb(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             dir: prefs
                 .scratch_disks
                 .disks
                 .iter()
                 .find(|d| d.enabled && !d.path.trim().is_empty())
                 .map(|d| if d.path.trim() == "(system temp)" { std::env::temp_dir() } else { std::path::PathBuf::from(d.path.trim()) }),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             size_limit_mb: prefs.scratch_disks.size_limit_mb,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             tile_override: std::env::var_os("PHOTOCRAFT_TILE_BUDGET_MB").is_some().then(|| prefs.performance.tile_budget_bytes()),
         }
     }
@@ -266,13 +266,13 @@ pub(crate) fn configure(settings: &Settings) {
         return;
     }
 
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     photocraft_raster::spill::use_test_volume_space();
     let budget = photocraft_raster::memory::configure(photocraft_raster::memory::Policy {
         percent: settings.percent,
         absolute_bytes: u64::from(settings.absolute_mb).saturating_mul(1 << 20),
     });
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // An unusable or full directory pauses eviction without dropping resident pixels and
         // is retried with backoff; History's byte limit applies meanwhile (sync_scratch_state).
@@ -282,7 +282,7 @@ pub(crate) fn configure(settings: &Settings) {
         photocraft_raster::spill::set_size_cap((limit > 0).then(|| u64::from(limit).saturating_mul(1 << 20)));
         let _ = photocraft_raster::spill::configure(settings.dir.as_deref(), tiles);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = budget;
     // A paused scratch disk keeps its requested folder and retries on its own. Keep the same
     // request cached so an unrelated preference edit does not restart its backoff.

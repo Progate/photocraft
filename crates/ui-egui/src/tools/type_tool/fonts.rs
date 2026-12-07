@@ -73,7 +73,7 @@ pub fn style_label(style: &str) -> String {
 /// the Type tool doesn't stall the UI while they are read (#3021), and follows fonts installed
 /// while the app runs (`installed_fonts`). Does nothing on the web.
 pub fn warm_fonts() {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     crate::text::installed_fonts::start();
     photocraft_text::warm_shared();
 }

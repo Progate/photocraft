@@ -106,7 +106,7 @@ fn filter_preview_at_100_percent_is_full_resolution() {
     assert_eq!(preview_at(&mut app, 0.25), (1, [2400, 2200]), "the preference still decides");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn every_filter_previews_off_the_ui_thread_and_a_newer_value_cancels_the_old() {
     // Dragging Gaussian Blur's radius to 1000 px froze the window: the preview ran inline in
@@ -180,7 +180,7 @@ fn every_filter_previews_off_the_ui_thread_and_a_newer_value_cancels_the_old() {
 // finishes when the returned sender is signalled. Gating it here keeps these tests off the
 // clock: `supersede` cancels a running job once the values have been still for SETTLE_MS, so a
 // test that relies on a real blur beating a 150 ms timer is a test that fails on a loaded box.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn gated_blur_preview(app: &mut PhotocraftApp, ctx: &egui::Context) -> (std::sync::mpsc::Sender<()>, f64) {
     let dialog = top_dialog(app);
     let st = app.session.active().expect("a document is active");
@@ -237,7 +237,7 @@ fn gated_blur_preview(app: &mut PhotocraftApp, ctx: &egui::Context) -> (std::syn
 // The worker hands its result to the channel only after `compute` returns, so a signal sent
 // from inside `compute` would still race that send. These tests drive the canvas until the
 // state they need appears instead of assuming a timing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn drive_until(app: &mut PhotocraftApp, ctx: &egui::Context, what: &str, done: impl Fn(&PhotocraftApp) -> bool) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while !done(app) {
@@ -247,7 +247,7 @@ fn drive_until(app: &mut PhotocraftApp, ctx: &egui::Context, what: &str, done: i
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_held_preview_frame_stays_on_the_canvas_when_the_proxy_factor_changes() {
     // #10474: Minimum and Maximum take their proxy factor from the radius, so a radius drag across
@@ -272,7 +272,7 @@ fn a_held_preview_frame_stays_on_the_canvas_when_the_proxy_factor_changes() {
     assert_eq!((k, size), (1, [2400, 2200]));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn indexed_matte_preview_matches_commit_and_refreshes_tool_colors_inline_and_on_worker() {
     for background in [false, true] {
@@ -334,7 +334,7 @@ fn indexed_matte_preview_matches_commit_and_refreshes_tool_colors_inline_and_on_
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cross_scale_indexed_matte_preview_rejects_old_tool_colors_from_cached_and_worker_results() {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
@@ -435,7 +435,7 @@ fn cross_scale_indexed_matte_preview_rejects_old_tool_colors_from_cached_and_wor
     assert_eq!(app.filter_preview.as_ref().expect("the current request").key, new_late);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn match_color_preview_rejects_cached_and_late_frames_from_an_old_source_layer_or_revision() {
     use crate::dialogs::filter_preview_worker::Computed;
@@ -497,7 +497,7 @@ fn match_color_preview_rejects_cached_and_late_frames_from_an_old_source_layer_o
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_preview_computed_mid_drag_reaches_the_canvas_and_then_converges() {
     // A drag used to paint nothing at all: every completion was dropped for carrying stale
@@ -535,7 +535,7 @@ fn a_preview_computed_mid_drag_reaches_the_canvas_and_then_converges() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_mid_drag_frame_does_not_replace_a_frame_that_is_already_exact() {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
@@ -574,7 +574,7 @@ fn a_mid_drag_frame_does_not_replace_a_frame_that_is_already_exact() {
     assert_eq!(shown.key.params["radius"].as_f64(), Some(first), "a late frame replaced an exact one");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_mid_drag_empty_result_leaves_the_preview_alone() {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
@@ -630,7 +630,7 @@ fn a_mid_drag_empty_result_leaves_the_preview_alone() {
     assert!(app.filter_preview.as_ref().expect("a preview is still shown").result.is_some(), "an empty mid-drag result blanked the canvas");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_reopened_dialog_never_paints_the_previous_dialogs_preview() {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());

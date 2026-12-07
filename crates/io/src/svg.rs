@@ -75,10 +75,10 @@ const TURBULENCE_OCTAVE_COST: u64 = 16;
 /// catch; real drawings stay under a hundred levels.
 pub const MAX_XML_DEPTH: usize = 512;
 /// Without a native worker stack, reject shared XML recursion beyond the inline allowance.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const INLINE_XML_DEPTH: usize = 128;
 /// A constant native parsing allowance, independent of source size and bounded by `MAX_XML_DEPTH`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PARSER_STACK_BYTES: usize = 8 << 20;
 /// Largest `.svgz` accepted once inflated (a 1.5 MB gzip can hold 1.5 GB of whitespace).
 pub const MAX_INFLATED_BYTES: u64 = 128 << 20;
@@ -98,7 +98,7 @@ fn fonts() -> Arc<usvg::fontdb::Database> {
             db.load_font_data(f.bytes.to_vec());
         }
         // The same installed files the shaper registers: one scan serves both.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             for path in photocraft_text::fonts::installed_font_files() {
                 let _ = db.load_font_file(path);
@@ -161,20 +161,20 @@ fn resolve_generic_families(db: &mut usvg::fontdb::Database, system: impl Fn(&st
 
 /// The family Fontconfig sets a generic family in (`fc-match sans-serif`), as the rest of the
 /// desktop does; `None` without Fontconfig.
-#[cfg(all(target_os = "linux", not(target_arch = "wasm32")))]
+#[cfg(all(target_os = "linux", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn system_generic_family(generic: &str) -> Option<String> {
     let out = std::process::Command::new("fc-match").args(["--format=%{family[0]}", generic]).output().ok()?;
     let name = String::from_utf8(out.stdout).ok()?;
     Some(name.trim().to_string()).filter(|n| out.status.success() && !n.is_empty())
 }
 
-#[cfg(not(all(target_os = "linux", not(target_arch = "wasm32"))))]
+#[cfg(not(all(target_os = "linux", not(all(target_arch = "wasm32", target_os = "unknown")))))]
 fn system_generic_family(_generic: &str) -> Option<String> {
     None
 }
 
 /// Most font file bytes [`in_memory`] keeps; past it a face stays on disk (slow, still right).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_CACHED_FONT_BYTES: usize = 256 << 20;
 
 /// `id`, or the same face loaded from memory when the database names a file for it. fontdb
@@ -182,7 +182,7 @@ const MAX_CACHED_FONT_BYTES: usize = 256 << 20;
 /// character with Times New Roman), so a short entity-expanded text could keep an import busy
 /// for minutes. Each file is read once per process; the parse's own database copy then holds
 /// every face of that file from memory.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn in_memory(id: usvg::fontdb::ID, db: &mut Arc<usvg::fontdb::Database>) -> usvg::fontdb::ID {
     use std::collections::HashMap;
     use std::path::PathBuf;
@@ -239,14 +239,14 @@ fn in_memory(id: usvg::fontdb::ID, db: &mut Arc<usvg::fontdb::Database>) -> usvg
 }
 
 /// Most `cmap` table bytes [`has_char`] keeps; past it a face is asked on disk (slow, still right).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_CACHED_CMAP_BYTES: usize = 64 << 20;
 
 /// Whether face `face` maps `c` to a glyph, as usvg's own check decides it. usvg reads a font
 /// file's whole font for every face it asks, so one character no font has re-read every
 /// installed font once per text element (430 ms each with 273 faces). A file face's `cmap` table
 /// is kept instead, read once per process; a file that doesn't load isn't remembered.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn has_char(db: &usvg::fontdb::Database, face: &usvg::fontdb::FaceInfo, c: char) -> bool {
     use std::collections::HashMap;
     use std::path::PathBuf;
@@ -292,7 +292,7 @@ fn has_char(db: &usvg::fontdb::Database, face: &usvg::fontdb::FaceInfo, c: char)
 
 /// usvg's fallback choice (the first face, in database order, not used yet, sharing the base
 /// face's style, weight or stretch and having `c`), asked through [`has_char`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn fallback_face(c: char, used: &[usvg::fontdb::ID], db: &usvg::fontdb::Database) -> Option<usvg::fontdb::ID> {
     let base = db.face(*used.first()?)?;
     db.faces()
@@ -312,18 +312,18 @@ fn font_resolver(loaded: &OnceLock<Arc<usvg::fontdb::Database>>, load: fn() -> A
             *db = Arc::clone(loaded.get_or_init(load));
         }
         let id = select(font, db)?;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let id = in_memory(id, db);
         Some(id)
     });
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         resolver.select_fallback = Box::new(|c, used, db| fallback_face(c, used, db).map(|id| in_memory(id, db)));
     }
     resolver
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 std::thread_local! {
     static SVG_WORKER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -331,7 +331,7 @@ std::thread_local! {
 /// Keep parsing, recursive lowering/rendering and usvg tree destruction on the same bounded stack.
 /// Embedded SVG callbacks reuse this worker; only native document/pixel data crosses back to the caller.
 fn on_svg_stack<T: Send>(operation: impl FnOnce() -> Result<T, IoError> + Send) -> Result<T, IoError> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if SVG_WORKER.with(std::cell::Cell::get) {
             return operation();
@@ -348,7 +348,7 @@ fn on_svg_stack<T: Send>(operation: impl FnOnce() -> Result<T, IoError> + Send) 
             worker.join().map_err(|_| IoError::Svg("the bounded SVG worker failed; the drawing was not opened".into()))?
         })
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     operation()
 }
 
@@ -371,13 +371,13 @@ impl From<ParseFailure> for IoError {
 /// Native parsing always reuses the complete-operation worker, including private probes.
 /// WASM has no worker stack, so shared outer/embedded XML depth is guarded inline.
 fn parse_at_depth<T: Send>(depth: usize, parse: impl FnOnce() -> Result<T, IoError> + Send) -> Result<T, ParseFailure> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let _ = depth;
         // The nested Result distinguishes a worker failure from a normal parser error.
         on_svg_stack(|| Ok(parse())).map_err(ParseFailure::Isolation)?.map_err(ParseFailure::Decode)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         if depth <= INLINE_XML_DEPTH {
             return parse().map_err(ParseFailure::Decode);
@@ -434,7 +434,7 @@ fn tree_limits(depth: usize, raster_pixels: u64) -> craft_svg::tree::Limits {
         // shallow. Native parsing owns the larger worker; WASM must keep both
         // reference expansion and lexical nesting within its inline allowance.
         tree_depth: {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let depth = depth.min(INLINE_XML_DEPTH);
             depth.saturating_add(1)
         },

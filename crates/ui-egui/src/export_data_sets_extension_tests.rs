@@ -11,7 +11,7 @@ fn field(h: &Harness<'_, Box<PhotocraftApp>>, dialog: DialogId, key: &str) -> Op
     serde_json::to_value(form.fields()).ok()?.get(key).cloned()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_dialog_has_a_file_extension_defaulting_to_psd_and_no_format() {
     let app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());

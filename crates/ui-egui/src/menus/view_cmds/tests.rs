@@ -166,7 +166,7 @@ fn command_dialogs_open_and_refuse() {
     let data_sets: Setup = |app| {
         app.run("image.variables.dataSets", json!({"dataSets": [{"name": "Set 1", "values": []}]})).unwrap();
     };
-    let sets_open = if cfg!(target_arch = "wasm32") { Err("unavailable on the web") } else { Ok(()) };
+    let sets_open = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Err("unavailable on the web") } else { Ok(()) };
     let cases: [(&str, Setup, Result<(), &str>); 9] = [
         ("file.automate.fitImage", nothing, Ok(())),
         ("file.fileInfo", nothing, Ok(())),
@@ -255,7 +255,7 @@ fn fit_image_validates_dialog_bounds_before_one_undoable_resize() {
 fn data_sets_as_files_enablement_respects_target_platform() {
     let (app, _) = app_with(1);
     let enabled = is_enabled_with_engine(&app, "file.export.dataSetsAsFiles", || true);
-    assert_eq!(enabled, Some(!cfg!(target_arch = "wasm32")));
+    assert_eq!(enabled, Some(!cfg!(all(target_arch = "wasm32", target_os = "unknown"))));
 }
 
 #[test]

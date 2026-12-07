@@ -244,7 +244,7 @@ pub fn compute_histograms_at(doc: &Document, source: HistSource, space: ToneSpac
 /// The largest document counted pixel by pixel at the automatic cache level. The web build counts
 /// on the UI thread (it has no worker threads), so it reduces documents a quarter that size.
 fn exact_limit() -> u64 {
-    if cfg!(target_arch = "wasm32") { photocraft_compose::PROXY_THUMBNAIL_PIXELS / 4 } else { photocraft_compose::PROXY_THUMBNAIL_PIXELS }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { photocraft_compose::PROXY_THUMBNAIL_PIXELS / 4 } else { photocraft_compose::PROXY_THUMBNAIL_PIXELS }
 }
 
 /// The cache level a histogram of `doc` is counted at: 1 (every pixel) up to the size a proxy
@@ -324,7 +324,7 @@ fn composite_bins(doc: &Document, source: HistSource, space: ToneSpace, scope: H
             let w = band.rect.width().max(1) as usize;
             band.px.iter().enumerate().map(|(i, _)| m.sample_channel(band.rect.x0 + (i % w) as i32, band.rect.y0 + (i / w) as i32, 0) >= 0.5).collect()
         });
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let (part, n) = {
             use rayon::prelude::*;
             let count = |px: &[[f32; 4]], mask: Option<&[bool]>| {
@@ -343,7 +343,7 @@ fn composite_bins(doc: &Document, source: HistSource, space: ToneSpace, scope: H
                 None => band.px.par_chunks(64 * 1024).map(|px| count(px, None)).reduce(|| (vec![[0u32; 256]; h.len()], 0), add_bins),
             }
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let (part, n) = {
             let mut part = vec![[0u32; 256]; h.len()];
             let mut n = 0u64;
@@ -363,7 +363,7 @@ fn composite_bins(doc: &Document, source: HistSource, space: ToneSpace, scope: H
 
 /// Bin- and pixel-wise sum of two partial counts (saturating: a hostile canvas can exceed
 /// `u32`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn add_bins(mut a: (Vec<[u32; 256]>, u64), b: (Vec<[u32; 256]>, u64)) -> (Vec<[u32; 256]>, u64) {
     for (dst, src) in a.0.iter_mut().zip(&b.0) {
         for (x, y) in dst.iter_mut().zip(src) {

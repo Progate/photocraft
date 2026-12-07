@@ -29,7 +29,7 @@ fn saved_raw_color_spaces_load_unchanged() {
 }
 
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn batch_raw_opens_with_the_factory_display_p3_profile() {
     use craft_cms::{Builtin, Profile};
     use photocraft_raw::testgen::{DngSpec, mosaic, scene};

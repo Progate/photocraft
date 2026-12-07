@@ -279,7 +279,7 @@ pub fn base_rows(app: &PhotocraftApp) -> Vec<Row> {
     // the other formats; the Layer quick-export command also always produces PNG.
     if let Some(item) = find(&mut rows, "file.export.quickExportAsPng") {
         use photocraft_engine::prefs::QuickExportFormat;
-        let format = if cfg!(target_arch = "wasm32") {
+        let format = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             "PNG"
         } else {
             match app.session.prefs().export.quick_export_format {
@@ -550,10 +550,10 @@ fn build(app: &PhotocraftApp) -> Built {
 #[path = "background_entry_swap_tests.rs"]
 mod background_entry_swap_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "layer_align_selection_label_tests.rs"]
 mod layer_align_selection_label_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "quick_mask_shortcut_text_tests.rs"]
 mod quick_mask_shortcut_text_tests;

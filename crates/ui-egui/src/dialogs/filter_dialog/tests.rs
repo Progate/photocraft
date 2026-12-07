@@ -97,7 +97,7 @@ fn open_exr_parts_shows_import_warnings_after_confirmation() -> Result<(), Strin
         crate::menus::invoke(&mut app, &ctx, "file.openExrParts", json!({"path": path}))?;
         let id = top_dialog(&app);
         assert!(try_set(&mut app, id, "path", json!("another.exr")).is_err(), "the selected file is read-only");
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (_, params) = crate::control::dialogs::hosted_command(&app, id).ok_or("missing command for EXR Parts dialog")?;
             assert_eq!(params["path"], path, "authorization sees the same source as confirmation");
@@ -1241,7 +1241,7 @@ fn median_preview_retains_a_stripe_that_the_applied_median_keeps() {
     assert_eq!(median_preview_factor(&json!({}), 4), 1);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn median_proxy_preserves_radius_under_the_final_canvas_view_limit() {
     let mut app = new_app();
@@ -1841,7 +1841,7 @@ fn match_color_control_source_changes_reset_layer_even_with_copied_ids() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn match_color_preview_refreshes_when_a_source_job_lands() {
     use photocraft_doc::{Color, ColorMode, SampleType, Size};

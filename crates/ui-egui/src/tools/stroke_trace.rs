@@ -84,7 +84,7 @@ impl Summary {
 
 /// Where the trace goes ([`StrokeTrace::from_env`]).
 // The web build never traces: it has no environment, stderr or files to write to.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) enum Output {
     #[default]
@@ -122,7 +122,7 @@ fn percentiles(mut v: Vec<f64>) -> [f64; 2] {
 impl StrokeTrace {
     /// Reads `PHOTOCRAFT_STROKE_TRACE` (off on the web, which has no environment, stderr or files).
     pub fn from_env() -> Self {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(v) = std::env::var_os("PHOTOCRAFT_STROKE_TRACE") {
             return Self::from_value(&v.to_string_lossy());
         }
@@ -135,7 +135,7 @@ impl StrokeTrace {
     pub fn from_value(v: &str) -> Self {
         let v = v.trim();
         let output = match v {
-            _ if cfg!(target_arch = "wasm32") => Output::Off,
+            _ if cfg!(all(target_arch = "wasm32", target_os = "unknown")) => Output::Off,
             "" | "0" | "off" | "false" => Output::Off,
             "1" | "stderr" | "true" => Output::Stderr,
             path => Output::Csv(path.into()),
@@ -191,7 +191,7 @@ impl StrokeTrace {
         if self.enabled() {
             eprintln!("{}", summary.line());
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Output::Csv(path) = &self.output
             && let Err(e) = append_csv(path, self.strokes, &rows)
         {
@@ -203,7 +203,7 @@ impl StrokeTrace {
 
 /// The CSV text for `rows` of stroke `stroke` (with the header when `header`).
 // The web build never traces: it has no environment, stderr or files to write to.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) fn csv(stroke: usize, rows: &[Row], header: bool) -> String {
     let mut s = String::new();
     if header {
@@ -216,7 +216,7 @@ pub(crate) fn csv(stroke: usize, rows: &[Row], header: bool) -> String {
     s
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn append_csv(path: &std::path::Path, stroke: usize, rows: &[Row]) -> std::io::Result<()> {
     use std::io::Write as _;
     let header = std::fs::metadata(path).map_or(true, |m| m.len() == 0);
@@ -271,7 +271,7 @@ mod tests {
         assert!(off.last.is_none() && off.rows.is_empty());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_csv_gets_one_header_and_every_strokes_frames() {
         let dir = std::env::temp_dir().join(format!("photocraft-stroke-trace-{}", std::process::id()));

@@ -99,7 +99,7 @@ fn a_memory_refusal_keeps_its_own_message() {
     assert!(s.active().unwrap().doc.notes.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_file_that_cannot_be_read_keeps_its_own_error() {
     let mut s = session();

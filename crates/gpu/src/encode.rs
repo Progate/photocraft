@@ -229,7 +229,7 @@ impl Compositor {
             if flush && self.layer_alloc.as_deref() == Some(OVER_BUDGET) {
                 self.layer_alloc = None;
                 submit_batch(device, queue, encoder, self.health.as_ref(), self.timer.as_mut(), &mut last_submit);
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 {
                     let idle = match self.health.as_ref() {
                         Some(h) => h.wait_idle(device, last_submit.clone()),
@@ -377,7 +377,7 @@ impl Compositor {
         stats.evicted += n;
         self.admit_freed = self.admit_freed.saturating_add(dropped);
         // WebGPU reports errors asynchronously: its failures reach the health callbacks.
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Some(device.create_texture(desc));
         }
         for retry in [false, true] {

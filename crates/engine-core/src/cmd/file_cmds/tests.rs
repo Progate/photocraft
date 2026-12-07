@@ -943,7 +943,7 @@ fn batch_cancel_during_a_failing_input_keeps_its_error() {
 
 /// Esc during an input that fails on its own: Continue records the failure (not an interrupted
 /// input) and goes on with the next one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_interruption_during_a_failing_input_keeps_its_error() {
     use std::time::Duration;
@@ -993,7 +993,7 @@ fn batch_refuses_esc_after_its_last_input() {
     assert!(!ctx.request_batch_interrupt());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_interruption_continues_with_the_original_next_output() {
     use std::sync::mpsc;
@@ -1048,7 +1048,7 @@ fn batch_interruption_continues_with_the_original_next_output() {
     assert!(ctx.batch_preview().is_none(), "the preview closes after the last input");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_stop_after_interruption_preserves_prior_outputs_and_never_saves_current() {
     use std::sync::mpsc;
@@ -1102,7 +1102,7 @@ fn batch_stop_after_interruption_preserves_prior_outputs_and_never_saves_current
     assert!(!std::path::Path::new(&join(&out, "third.png")).exists());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_continue_keeps_errors_before_and_after_the_interruption_in_one_log() {
     use std::time::Duration;
@@ -1157,7 +1157,7 @@ fn batch_continue_keeps_errors_before_and_after_the_interruption_in_one_log() {
     assert!(!text.contains("second.png"), "a skipped input is not an error: {text}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_continue_between_inputs_still_processes_the_next_input() {
     use std::time::Duration;
@@ -3902,7 +3902,7 @@ fn exposure_text_near_one_second_is_not_one_over_one() {
 }
 
 /// A folder batch picks up GIMP's gzipped `.xcf.gz`, whose last extension alone (`gz`) says nothing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn folder_listing_recognises_gzipped_xcf_by_its_double_extension() {
     assert!(super::openable_name("/scans/page 01.xcf.gz"));
@@ -3917,7 +3917,7 @@ fn folder_listing_recognises_gzipped_xcf_by_its_double_extension() {
 /// XPM, DDS, the Netpbm family, and Photoshop templates. Not raws that this build cannot decode
 /// natively (ORF, RAF, SRF, SR2, and RW2 variants other than raw formats 3, 4 and 5): a batch
 /// should not process an embedded JPEG preview without a word.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn folder_listing_takes_every_format_photocraft_opens() {
     let codecs = ["a.cin", "a.dcm", "a.dicom", "a.dc3", "a.iff", "a.lbm", "a.ilbm", "a.pcx", "a.xpm", "a.dds", "a.pbm", "a.pam", "a.pfm", "a.psdt", "A.PCX"];
@@ -4557,7 +4557,7 @@ fn a_direct_batch_in_a_script_stops_it_when_cancelled_or_its_log_fails() {
 }
 
 /// Two spellings of one destination through a symlinked folder are one output claim.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn output_claims_see_one_destination_through_a_symlinked_folder() {
     let dir = tmp("batch-claims-symlink");

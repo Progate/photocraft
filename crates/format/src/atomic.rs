@@ -456,11 +456,11 @@ pub fn retry_rename(retry: RenameRetry, mut rename: impl FnMut() -> io::Result<(
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn sleep_ms(ms: u64) {
     std::thread::sleep(std::time::Duration::from_millis(ms));
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn sleep_ms(_ms: u64) {}
 
 /// How deep a symlink chain we follow before giving up, like the OS limit.

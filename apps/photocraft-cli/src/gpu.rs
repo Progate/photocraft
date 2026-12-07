@@ -51,42 +51,42 @@ impl GpuPolicy {
 
     /// Apply policy to a headless automation session.
     pub(crate) fn apply_to_headless(&self, h: &mut Headless) {
-        #[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+        #[cfg(all(feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
         if self.enabled {
             h.enable_gpu();
         }
-        #[cfg(any(not(feature = "gpu"), target_arch = "wasm32"))]
+        #[cfg(any(not(feature = "gpu"), all(target_arch = "wasm32", target_os = "unknown")))]
         if self.enabled {
             h.set_renderer(Some(Box::new(DisabledGpuRenderer::new())));
         }
     }
 
     /// Create an optional boxed renderer under this policy.
-    #[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn create_renderer(&self) -> Option<Box<dyn BandRenderer>> {
         if self.enabled { Some(Box::new(photocraft_automation::gpu::GpuRenderer::lazy())) } else { None }
     }
 
-    #[cfg(any(not(feature = "gpu"), target_arch = "wasm32"))]
+    #[cfg(any(not(feature = "gpu"), all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn create_renderer(&self) -> Option<Box<dyn BandRenderer>> {
         if self.enabled { Some(Box::new(DisabledGpuRenderer::new())) } else { None }
     }
 }
 
 /// Renderer stub emitted when GPU is requested in builds compiled without `--features gpu`.
-#[cfg(any(not(feature = "gpu"), target_arch = "wasm32"))]
+#[cfg(any(not(feature = "gpu"), all(target_arch = "wasm32", target_os = "unknown")))]
 struct DisabledGpuRenderer {
     emitted: bool,
 }
 
-#[cfg(any(not(feature = "gpu"), target_arch = "wasm32"))]
+#[cfg(any(not(feature = "gpu"), all(target_arch = "wasm32", target_os = "unknown")))]
 impl DisabledGpuRenderer {
     fn new() -> Self {
         Self { emitted: false }
     }
 }
 
-#[cfg(any(not(feature = "gpu"), target_arch = "wasm32"))]
+#[cfg(any(not(feature = "gpu"), all(target_arch = "wasm32", target_os = "unknown")))]
 impl BandRenderer for DisabledGpuRenderer {
     fn render_bands(
         &mut self,

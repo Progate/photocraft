@@ -1,5 +1,5 @@
 //! Use the actual platform UI-language API and the production (non-cfg(test)) Auto path.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use egui_kittest::{Harness, kittest::Queryable};
 use photocraft_ui_egui::{PhotocraftApp, i18n};

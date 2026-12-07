@@ -165,7 +165,7 @@ fn invalidate_cache() {
 
 /// The installed profiles (cached; see [`FRESH`]). Empty on the web.
 pub fn installed() -> Vec<InstalledProfile> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Vec::new();
     }
     if let Some((at, list)) = cache().lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref()
@@ -190,7 +190,7 @@ pub fn installed() -> Vec<InstalledProfile> {
 /// entry. The same bytes are not written twice. A file that does not parse, or is not an RGB,
 /// CMYK or Gray input, display, output or colour-space profile, is refused and nothing is written.
 pub fn import_bytes(bytes: &[u8], name: Option<&str>) -> Result<InstalledProfile> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err(import_err("importing an ICC profile is not available in the web build"));
     }
     if bytes.is_empty() {

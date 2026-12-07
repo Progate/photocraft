@@ -87,7 +87,7 @@ fn hosted_file_new_and_inline_file_open_inherit_the_current_document() {
     assert!(!canvas_snap(app, 3));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn background_file_open_inherits_the_active_document_when_it_attaches() {
     let mut app = new_doc::app();

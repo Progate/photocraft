@@ -11,7 +11,7 @@
 
 /// PhotoCraft as craft-update knows it, with its 128 px icon and accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png")),
     accent: Some([0x2f, 0x7b, 0xf5]),
@@ -27,7 +27,7 @@ macro_rules! tl {
 mod brush_mode_menu;
 pub mod canvas;
 mod channel_titles;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod control;
 pub mod dialogs;
 pub mod dock;
@@ -38,7 +38,7 @@ pub mod file_open;
 pub mod frame_stages;
 pub mod gpu_memo;
 pub mod gpu_status;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod gpu_tests {
     mod full_res_preview;
 }
@@ -70,7 +70,7 @@ pub mod theme;
 pub mod tone;
 pub(crate) mod tool_memory;
 pub mod updates_ui;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod warm;
 
 use std::collections::HashMap;
@@ -79,13 +79,13 @@ use photocraft_doc::{DocId, Document};
 use photocraft_engine::Session;
 use serde_json::{Value, json};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use control::{ControlRequest, ControlResponse};
 pub use craft::window::{
     Prefix,
     policy::{self as window_policy, Backend, Decision, Frame, TitleBarPref},
 };
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use file_dialog::{FileDialogAnswer, FileDialogFn, FileDialogReply, FileDialogRequest};
 pub use file_open::OsEvent;
 pub use state::{Tool, UiState};
@@ -98,9 +98,9 @@ mod input;
 mod prefs;
 mod services;
 mod smart_objects_edit_contents_hint;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod smart_svg_ui;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[path = "smart_svg_ui/browser.rs"]
 mod smart_svg_ui;
 mod text;
@@ -245,7 +245,7 @@ use panels::variables_ui;
 pub use prefs::kys_import;
 pub use prefs::prefs_ui;
 use prefs::pressure_curve_ui;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use services::AgentAutomationFn;
 pub use services::AutomationReadResult;
 pub(crate) use services::SAVE_OPTIONS_OPEN;
@@ -434,7 +434,7 @@ pub struct PhotocraftApp {
     pub(crate) opacity_keys: craft::behavior::DigitKeys,
     /// The control channel: requests from a transport, the replies waiting on input, jobs and
     /// screenshots, and the screenshot queue (`app/control.rs`).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     control: Option<craft::automation::ControlChannel>,
     /// Live (uncommitted) adjustment edit shown on canvas while a slider is dragged.
     pub live_adjust: Option<(photocraft_doc::LayerId, Value)>,
@@ -534,7 +534,7 @@ pub struct PhotocraftApp {
     pub(crate) pending_reveal: Option<(photocraft_doc::LayerId, craft::layers::ui::panel::Groups)>,
     /// The Pattern Fill dialog's preview and open state (`pattern_fill_ui`).
     pub(crate) pattern_fill: pattern_fill_ui::State,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     filter_preview_worker: crate::dialogs::filter_preview_worker::Worker,
     /// Full CPU canvas redraws running in the background, by document (#4024).
     pub(crate) redraws: std::collections::HashMap<photocraft_doc::DocId, background_redraw::Redraw>,
@@ -554,7 +554,7 @@ pub struct PhotocraftApp {
     pub(crate) levels_clipping: Option<levels_clipping::Cache>,
     /// The active document injected input was queued for (`ui.click`, `ui.key`, …), while it is
     /// queued: a switch of the active document withdraws it (`withdraw_stale_input`).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) input_queued_for: Option<InputTarget>,
     /// True only while a pass's input carries injected automation input
     /// (`WindowHost::injected_pass`). It makes shortcut- and dialog-triggered commands pass the
@@ -772,12 +772,12 @@ pub struct PhotocraftApp {
     last_frame_start_ms: f64,
     /// Background job bookkeeping: opening tabs, control replies waiting on a job.
     pub jobs: jobs_ui::JobsUi,
-    #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
+    #[cfg(all(debug_assertions, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     live_tokens: theme::live::LiveTokens,
 }
 
 /// The active document injected input was queued for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct InputTarget {
     /// The active document's generation: it changes on every switch of the active document, a
@@ -959,7 +959,7 @@ mod lock_layers_shortcut_tests;
 mod pencil_field_range_alerts_tests;
 #[cfg(test)]
 mod pencil_tests;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod quick_mask_exit_target_tests;
 #[cfg(test)]
 mod smart_objects_menu_tests;

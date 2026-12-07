@@ -184,12 +184,12 @@ impl Field {
                     }
                 }
             };
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 use rayon::prelude::*;
                 cov.par_chunks_mut(bw).enumerate().for_each(|(by, out)| scan(by, out));
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             cov.chunks_mut(bw).enumerate().for_each(|(by, out)| scan(by, out));
         }
         let outside = edt(&cov, true, bw, bh);

@@ -410,7 +410,7 @@ fn create_droplet(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// A tiny shell script next to the droplet: drop files on it (or pass them) to run the droplet.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_shim(droplet: &str) -> Result<String> {
     let abs = std::fs::canonicalize(droplet).map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| droplet.to_string());
     let base = abs.trim_end_matches(".pcdroplet").trim_end_matches(".json");
@@ -443,7 +443,7 @@ exec "$cli" droplet {quoted_abs} "$@"
     }
     Ok(shim)
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_shim(_: &str) -> Result<String> {
     Err(EngineError::Other("no file system on the web".into()))
 }
