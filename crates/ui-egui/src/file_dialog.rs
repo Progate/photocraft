@@ -528,10 +528,10 @@ impl PhotocraftApp {
         // PLAN: `Services::file_panels: Option<craft::dialogs::FilePanels>` is dialogs-w59's field.
         let Some(panels) = self.services.file_panels.as_mut() else { return };
         panels.set_extension_policy(policy);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(target_family = "wasm"))]
         panels.pump_with(&mut self.framework.dialogs, Some(parent));
         // eframe's frame has a native window only from its winit runner: on BrowserOS the dialogs have no parent.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(target_family = "wasm")]
         {
             let _ = parent;
             panels.pump_with(&mut self.framework.dialogs, None::<&NoParentWindow>);

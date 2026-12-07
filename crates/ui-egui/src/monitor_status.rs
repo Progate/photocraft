@@ -87,13 +87,13 @@ pub fn poll(app: &mut PhotocraftApp, ctx: &egui::Context) {
 }
 
 // The winit window (eframe's native runner) tells the monitor; BrowserOS hosts the app without one.
-#[cfg(all(target_os = "linux", not(target_arch = "wasm32")))]
+#[cfg(all(target_os = "linux", not(target_family = "wasm")))]
 pub fn poll_frame(app: &mut PhotocraftApp, ctx: &egui::Context, frame: &eframe::Frame) {
     let output_name = frame.winit_window().and_then(|window| window.current_monitor()).and_then(|monitor| monitor.name());
     poll_with_output_name(app, ctx, output_name);
 }
 
-#[cfg(not(all(target_os = "linux", not(target_arch = "wasm32"))))]
+#[cfg(not(all(target_os = "linux", not(target_family = "wasm"))))]
 pub fn poll_frame(app: &mut PhotocraftApp, ctx: &egui::Context, _frame: &eframe::Frame) {
     poll(app, ctx);
 }

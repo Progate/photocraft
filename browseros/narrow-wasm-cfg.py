@@ -20,6 +20,9 @@ WEB = 'all(target_arch = "wasm32", target_os = "unknown")'
 KEEP = re.compile(r'all\(\s*' + ARCH + r'\s*,\s*(?:not\(\s*)?target_os\s*=\s*"[^"]*"\s*\)?\s*\)')
 BARE = re.compile(ARCH)
 SKIP_DIRS = {'.git', 'target', 'browseros'}
+# ブラウザーの wasm と同じ道を通すファイル。更新の確かめ（updates_ui.rs）は配った版を自分で入れ替える
+# デスクトップの仕組みで、BrowserOS ではアプリはパッケージで配るので、ブラウザー版と同じく持たない
+SKIP_FILES = {'crates/ui-egui/src/updates_ui.rs'}
 
 
 def narrow(text: str) -> str:
@@ -40,7 +43,7 @@ def main() -> None:
     for path in root.rglob('*'):
         if not path.is_file() or path.suffix not in {'.rs', '.toml'}:
             continue
-        if SKIP_DIRS & set(path.relative_to(root).parts):
+        if SKIP_DIRS & set(path.relative_to(root).parts) or path.relative_to(root).as_posix() in SKIP_FILES:
             continue
         before = path.read_text(encoding='utf-8')
         after = narrow(before)

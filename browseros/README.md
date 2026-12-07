@@ -12,6 +12,9 @@ storytold/photocraft の上に、BrowserOS の Rust の target（`wasm32-browser
 `target_arch = "wasm32"` を `all(target_arch = "wasm32", target_os = "unknown")` に変える。変換は手で直さず
 `browseros/narrow-wasm-cfg.py` でかける（Progate/craft-libs の browseros-* と同じスクリプト）。
 
+ただし更新の確かめ（`crates/ui-egui/src/updates_ui.rs`）は変換から外し、ブラウザー版と同じ道を通す。配った版を自分で
+入れ替えるデスクトップの仕組みで、BrowserOS ではアプリをパッケージで配るため。
+
 ### craft-libs は Progate/craft-libs の `browseros-photocraft`
 
 craft-libs の依存を、同じ変換をかけた Progate/craft-libs の `browseros-photocraft` のコミットへ向ける。

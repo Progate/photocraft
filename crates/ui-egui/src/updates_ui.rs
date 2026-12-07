@@ -7,17 +7,17 @@ use crate::PhotocraftApp;
 /// The update checker's state (desktop); the web build has none.
 pub(crate) struct Runtime {
     /// The one checker: the startup prompt, the manual check, the installation and the last update's outcome.
-    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+    #[cfg(not(target_arch = "wasm32"))]
     updater: Option<craft::update::updater::Updater>,
     /// The check-result dialog on the dialog host, while one is open.
-    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+    #[cfg(not(target_arch = "wasm32"))]
     result_dialog: Option<craft::ui::dialog::DialogId>,
     /// The last update's outcome opened the result window; it opens once, so closing it with `ui.set` stays closed.
-    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+    #[cfg(not(target_arch = "wasm32"))]
     outcome_announced: bool,
 }
 
-#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(target_arch = "wasm32"))]
 fn stable_updater<T>(identity: crate::os_window::LaunchIdentity, make: impl FnOnce() -> T) -> Option<T> {
     crate::os_window::stable_services_for(identity).then(make)
 }
@@ -25,20 +25,20 @@ fn stable_updater<T>(identity: crate::os_window::LaunchIdentity, make: impl FnOn
 impl Default for Runtime {
     fn default() -> Self {
         Self {
-            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+            #[cfg(not(target_arch = "wasm32"))]
             updater: stable_updater(crate::os_window::identity(), || {
                 craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION)
             }),
-            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+            #[cfg(not(target_arch = "wasm32"))]
             result_dialog: None,
-            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+            #[cfg(not(target_arch = "wasm32"))]
             outcome_announced: false,
         }
     }
 }
 
 /// Help ▸ Check for Updates: starts a check whose outcome the result window shows.
-#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Value) -> Result<Value, String> {
     let updater = app.updates_rt.updater.as_mut().ok_or("Nightly updates are managed by ArtCraft Launcher")?;
     updater.check_now();
@@ -47,14 +47,14 @@ pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Valu
 }
 
 /// Update checks need a desktop install.
-#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn check(_app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Value) -> Result<Value, String> {
     Err("Update checks are not available here".into())
 }
 
 /// Once per pass: the check at start when the preference is on (the `Updater` runs it once per
 /// launch), else only the read of the last update's outcome (also once, inside the `Updater`).
-#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn tick(app: &mut PhotocraftApp) {
     use craft::update::updater::Status;
     let Some(updater) = app.updates_rt.updater.as_mut() else { return };
@@ -70,16 +70,16 @@ pub(crate) fn tick(app: &mut PhotocraftApp) {
 }
 
 /// The web build has no checker.
-#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn tick(_app: &mut PhotocraftApp) {}
 
 /// The web build has no checker.
-#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn show(_app: &mut PhotocraftApp, _ctx: &egui::Context) {}
 
 /// Drives the updater's own prompt and the check-result dialog on the framework dialog host. Runs
 /// before `DialogHost::run`.
-#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
     use craft::update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
     use craft::update::updater::{Action, Status};
@@ -137,19 +137,19 @@ pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
 }
 
 /// The updater's installation progress or error line, for `ui.inspect`.
-#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn status_message(app: &PhotocraftApp) -> Option<String> {
     app.updates_rt.updater.as_ref()?.status_message()
 }
 
 /// The web build has no updater, so no message.
-#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn status_message(_app: &PhotocraftApp) -> Option<String> {
     None
 }
 
 /// Offers `version` as an available release, as a check at start would, for the snapshot example.
-#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(target_arch = "wasm32"))]
 pub fn preview_release(app: &mut PhotocraftApp, version: &str, url: &str) {
     let Some(updater) = app.updates_rt.updater.as_mut() else { return };
     updater.offer(craft::update::Release {
@@ -175,7 +175,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+    #[cfg(not(target_arch = "wasm32"))]
     fn manual_check_works_when_automatic_checks_are_off_and_opens_status() {
         let (started, checks) = mpsc::channel();
         let started = Mutex::new(started);
@@ -220,7 +220,7 @@ mod tests {
     }
 }
 
-#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod profile_tests {
     use super::*;
     use crate::os_window::LaunchIdentity;

@@ -339,7 +339,7 @@ impl eframe::App for PhotocraftApp {
         // Hands the runtime the native window (on Windows it answers the window's hit test) and
         // maximizes a window bigger than its display (1440 × 900 on 1366 × 768) once (#315).
         // eframe's frame has a native window only from its winit runner; BrowserOS hosts the app without one.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(target_family = "wasm"))]
         craft::ui::shell::embed::before_ui(ui.ctx(), frame);
         #[cfg(test)]
         if let Some(mut body) = self.framework.test_body.take() {
